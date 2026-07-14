@@ -1,0 +1,935 @@
+claude --resume 24b0c82b-d1b0-4129-89b3-244a65a826b1
+
+▗ ▗   ▖ ▖  Claude Code v2.1.170
+           Opus 4.8 · Claude Enterprise
+  ▘▘ ▝▝    ~/github/ZDTickets
+
+  ✔ Using flicker-free rendering · if you want to go back, use /tui default
+    · Click to move your cursor in the text input
+    · Click to expand collapsed tool results
+    · By default, text auto-copies when you select it (/config to change)
+    · Hold Fn while selecting to use your terminal's native copy instead
+
+ ▎ Meet Fable 5, our newest model for complex, long-running work. Try anytime with /model.
+ ▎ Included in your plan limits until Jul 13, then switch to usage credits to continue.
+
+❯ I want to create a new skill to create a Teams channel for a CoE based on a   
+  ZD ticket and more details I can provide. I can share some examples so you    
+  will know what to do. In this folder you can already find some API to pull ZD 
+  tickets. Please let me know if you have any questions before we start.        
+
+⏺ I'll take a quick look at the existing structure so my questions are grounded,
+  then ask what I need before we start.
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ I've reviewed the repo. I understand the pattern: zd_pull.py pulls tickets to
+  data/, and zd_teams.py already reads Teams threads via a Power Automate Flow
+  (TEAMS_FLOW_URL). Skills live in .claude/skills/<name>/SKILL.md and delegate
+  script-running to you.
+
+  A few things I want to pin down before we start. Please also go ahead and
+  share those examples — they'll answer a lot. In the meantime:
+
+⏺ User answered Claude's questions:
+  ⎿  · What does the skill actually do at the 'create channel' step? → Let's 
+     start with option 1, but later maybe we will add option 2. In addition for 
+     the teams channel post, I want also to create a Jira ticket. it can be 
+     first I will do it based on the details you will share and later add the 
+     automation for that. There is some details in the project run book, so if 
+     this is a Shell ticket we should follow these instarctions: For v8 CV 
+     issues:
+
+     Please create an internal Jira ticket with the details of the issue. Please
+     update the parent to: SHEL-4282: Shell CvToRel - W3 After GoLive - 
+     Development activities
+     Open
+       Example: SHEL-5221: Model Job Failure During Tag Retraining – Bonga Asset
+     Closed-Verified
+      . 
+
+     Please post the issue in Shell customer support channel with a link to the 
+     ZD ticket and a link to the Jira ticket from step #1. Please tag CoE team 
+     members: Marco, Ravi, Ebun, Rik, Kesiana
+
+     Follow the steps in 
+     CV Jobs Troubleshooting
+       to triage and investigate the issue.
+
+     For v8 CE issues:
+
+     Please create an internal Jira ticket with the details of the issue. Please
+     update the parent to: SHEL-3835: Shell CeToRel - W3 - Development 
+     activities
+     In Progress
+      
+
+     Please post the issue in Shell customer support channel with a link to the 
+     ZD ticket and a link to the Jira ticket from step #1. Please tag CoE team 
+     members: Marco, Ravi.. The link for this is: https://c3energy.atlassian.net
+     /wiki/spaces/SAM/pages/1442189841/Shell+Runbook#Support-tickets.
+     · What's the primary input besides the ZD ticket ID? → I think it should be
+     pull from the ticket, Jira/Teams if is avilable and the rest is a freeform
+     details.
+
+⏺ This is really helpful. The runbook gives me the concrete workflow. Let me
+  read that Confluence page directly so I ground the skill in the exact
+  instructions rather than just the summary.
+
+  Called Atlassian (ctrl+o to expand)
+
+⏺ The runbook is clear. Let me also pull the example Jira ticket (SHEL-5221) the
+  runbook cites, so I can mirror the real format of these CoE Jira tickets.
+
+  Called Atlassian (ctrl+o to expand)
+
+⏺ I now have solid grounding. Here's what I found and a concrete plan.
+
+  What I learned
+
+  Runbook (Shell) — "Support tickets":
+  - v8 CV issue → create internal Jira (parent SHEL-4282), post to Shell support
+  channel with ZD + Jira links, tag Marco, Ravi, Ebun, Rik, Kesiana, then
+  triage via the CV Jobs Troubleshooting page.
+  - v8 CE issue → create internal Jira (parent SHEL-3835), post to Shell support
+  channel with ZD + Jira links, tag Marco, Ravi.
+
+  Example Jira SHEL-5221 (real format):
+  - Project SHEL (SHELL-COE), type Bug, parent epic SHEL-4282, label
+  jira_escalated, reporter = you, assignee = a CoE member (Ebun), priority P1 - 
+  Urgent with no workaround. Summary is short + names the asset. Description is
+  1–2 sentences referencing the issue with an app link.
+
+  Proposed skill
+
+  Name: coe-escalate (Shell-only for now, structured so other CoEs can be added
+  later).
+
+  Flow (draft-only — option 1):
+  1. Data check (like zd-status): needs data/tickets/<id>.json. If
+  stale/missing, print the pull command and stop — you run it.
+  2. Read context: ticket blob + linked data/jira/<KEY>.json +
+  data/teams/<id>.json if present.
+  3. Identify CoE: detect Shell from the ticket org; if not Shell, say it's
+  unsupported (for now).
+  4. Determine CV vs CE (drives parent epic + who to tag) — confirm with you.
+  5. Collect your freeform details (asset, extra context, priority).
+  6. Produce two drafts for you to action manually:
+    - Jira draft — SHEL, Bug, correct parent epic, short summary, description w/
+  ZD link, label jira_escalated, reporter you, suggested assignee, priority.
+    - Teams post draft — paste-ready text: 1-line issue + ZD link + Jira link
+  placeholder + the right @mentions for CV/CE.
+  7. CV only: link the CV Jobs Troubleshooting page for triage.
+  8. Note future automation (Flow for the Teams post; Jira-create API).
+
+  Open decisions before I write it
+
+  A few I can't infer:
+
+  1. Teams post example — I have no sample of your actual channel posts. Can you
+  paste one good example (text + how you @mention people)? That defines the
+  post template.
+  2. CV vs CE detection — is there a ticket field/component that says which, or
+  should the skill just ask you each time?
+
+  And two quick choices:
+
+⏺ User answered Claude's questions:
+  ⎿  · Jira draft defaults — assignee and priority? → Leave assignee blank, map 
+     priority from ZD
+     · Scope for this first version? → Shell-only, extensible
+
+⏺ Got it — Shell-only/extensible, and Jira: blank assignee + priority mapped 
+  from ZD.
+
+  I'm ready to write the skill once I have the last two things:
+
+  1. A Teams post example — paste one of your actual channel posts (or roughly
+  how it reads), including how you @mention people. This is the one piece I
+  can't reconstruct.
+  2. CV vs CE detection — is there a ticket field/component/product value that
+  tells which it is, or should the skill just ask you each run?
+
+  Once you give me those, I'll write coe-escalate/SKILL.md and walk you through
+  it.
+
+  One note on priority mapping: the SHEL project uses custom priority names
+  (e.g. P1 - Urgent with no workaround). I'll map ZD → SHEL by rank (urgent→P1,
+  high→P2, …) and surface the exact label so you can eyeball it. Flag if you'd
+  rather it always default to one value.
+
+✻ Baked for 2m 19s
+
+❯ 1. Here are few examples of Shell teams post message. It include the ZD       
+  ticket and Jira ticket. We should aim to use the same format. You can also    
+  check the Jira tickets and view the format for a Jira ticket.ZD 37075 - CVREL 
+  : Request for Cleanup of Divested Alerts in C3 Backend                        
+  Link to the ticket.                                                           
+  Hi Ravi, Marco, Ebun, Kesiana,                                                
+  Shell is asking how they can check the count of only open reverse sync        
+  alerts?                                                                       
+   , CV/CE Sync Issue – Alerts Not Syncing Despite Valid EBS Asset Data         
+  Link to the ticket.                                                           
+  Hi Ravi, Marco, Ebun, Kesiana, Niharika,                                      
+  SHEL-5842                                                                     
+  Shell reports that a few alerts are stuck and not syncing as expected. Upon   
+  initial validation, they confirmed that the tags associated with these alerts 
+  contain the EBS GUID, and that the corresponding entries are present in the   
+  ebsAsset table, with all required data populated.                             
+                                                                                
+  Despite this, the alerts are not syncing correctly to PTK. They ask for       
+  assistance in identifying the root cause of this issue and understanding why  
+  these alerts are not being processed as expected.                             
+                                                                                
+  Additionally, Shell would like to obtain the used queries or steps for        
+  manually syncing these alerts.                                                
+                                                                                
+  For reference, below are a few example alerts facing this issue:              
+                                                                                
+  58bf6271-962c-4e93-974f-d7000ab652f2                                          
+  c85774fa-c42c-47c6-b962-58d58d2f10d5                                          
+                                                                                
+  I asked Shell if they can also provide examples from CE.                      
+  Please let me know if more details are required.                              
+                                                                                
+   , ZD 37100 - CVREL: Long running Model config Job from 10/08/2025.           
+  Link to the ticket.                                                           
+  Hi Ravi, Marco, Ebun, Kesiana,                                                
+  Shell reports that a model config job has been running since 10/08/25.        
+  I assume the job is no longer running, and I suggest Shell rerun it and let   
+  us know if there are any issues, since the workflow details are not           
+  available. Do you agree?                                                      
+                                                                                
+  For future issues, Shell is asking how to kill or stop such jobs. Can you     
+  please provide guidance?                                                      
+  The Job ID: 7b0d9a6-bc90-4ca5-a351-8d8fb43ad117                               
+  Should they cancel it with                                                    
+  ModelConfigRun.forId('07b0d9a6-bc90-4ca5-a351-8d8fb43ad117').cancel()?        
+                                                                                
+   , [ZD - 37070] CV REL - INC14999342 || User reports that sensor correlation  
+  failed error with job stuck in "In Progress" state.                           
+  Link to Jira                                                                  
+  Link to zendesk                                                               
+  Hi Marco Sordi, Ravi Khadka, Ebun Adebiyi, Rik van der Kooij, Kesiana Meco    
+                                                                                
+  Please be informed that User reported an issue in CV Production where a       
+  sensor correlation job got failed, causing the job to remain stuck in an “In  
+  Progress” state in the UI.                                                    
+                                                                                
+  Upon investigation, Shell team observed that while the job appears as In      
+  Progress in the UI, it has failed at the console level. Relevant screenshots  
+  and error details have been attached for your reference.                      
+                                                                                
+  Due to this, the user is currently unable to retrigger the job, as the system 
+  still reflects the job status as In Progress.                                 
+   , ZD 36826 - [CVREL] Model configure Job is failing when it is retrained     
+  with the new dates                                                            
+  Link to the ticket.                                                           
+  Hi Marco, Ebun, Kesiana,                                                      
+  Shell reports that a model configuration job is failing when it is retrained  
+  with the new dates.                                                           
+  Shell investigated and found the error:                                       
+                                                                                
+  Error invoking Python method                                                  
+  ReliabilityOrchestrator.TimeWindowRetrainingJob#startTrainingJob executing in 
+  runtime Ry-data on server using ieR: AssertionErer: No features avaitable     
+  for the specified date range.                                                 
+  (ReliabilityOrchestrator.TimeWindowRetrainingJob.py#157)                      
+                                                                                
+  They shared the job details and the error in the attached screenshots.        
+  Can you please take a look?                                                   
+  https://c3energy.atlassian.net/browse/SHEL-5827                               
+  36826_1.png                                                                   
+  36826_2.jpg                                                                   
+   , ZD 36917 - [CE-REL] || INC14896290 || issue with Top 10 Contributors of an 
+  Alert for a Legacy Model is Contributing exactly -129%                        
+  Link to the zendesk ticket                                                    
+  Jira ticket link                                                              
+                                                                                
+  Hi Marco Sordi, Ravi Khadka, Kris Low                                         
+                                                                                
+  There appears to be an issue with the Top 10 Contributors for an alert        
+  generated by a legacy model is contributing exactly value of -129%, which     
+  seems incorrect and requires validation.                                      
+  Can we please investigate this issue and take the necessary corrective        
+  actions?                                                                      
+  Platform: C3 prod                                                             
+                                                                                
+  Asset: Norco Refinery                                                         
+                                                                                
+  Alert ID: f8be007e-4a54-4c2d-a220-f69231fc0b44                                
+                                                                                
+  Alert Link: Alert Detail                                                      
+                                                                                
+   , ZD 36953 - [CE-REL] || INC14896948 || Back dated alert(delayed alert sync) 
+  being generated for Mars ZAN-701 GT model in PTM Toolkit                      
+  Link to the ticket.                                                           
+  Hi Marco, Ravi,                                                               
+  Shell reports on alert generated with a time stamp of 2026-01-31T15:50:00Z,   
+  but was created on 2026-05-04T14:32:01Z.                                      
+  Shell asks to help us understand the reason behind this discrepancy and why   
+  the alert was generated with a backdated timestamp.                           
+  Can you please take a look?                                                   
+  Model : https://prodazshell.c3.ai/prod/cepdmrel/reliability/model-operations/ 
+  models/f076af1b-e6a5-49d8-a72d-75344fafff7d                                   
+  Alert: https://prodazshell.c3.ai/prod/cepdmrel/reliability/all-alerts/alert-d 
+  etail/52ca8419-b430-4cf9-8f34-d480543cf075                                    
+  https://c3energy.atlassian.net/browse/SHEL-5835                               
+  Screenshot 2026-06-09 at 14.35.31.png                                         
+  Screenshot 2026-06-09 at 14.35.04.png                                         
+   , ZD 36891 - How to enable P&ID links in CVREL                               
+  Link to the ticket.                                                           
+  Hi Ravi, Marco, Ebun, Kesiana,                                                
+  Shell requests to enable P&ID links in CVREL.                                 
+  As this is their first time doing it in v8, they have scheduled a meeting for 
+  tomorrow at 12:30 PM BST.                                                     
+  Shell requests to get the steps/details on what needs to be done.             
+  Can someone join the meeting?                                                 
+   , ZD 36902 - [CEREL] Flatline in the Risk Score for the legacy model         
+  associated with Norco Refinery                                                
+  Link to the ticket.                                                           
+  Hi Ravi, Marco,                                                               
+  Shell reports a flat trend in the model below between May 15 and May 20.      
+  According to Shell, during this timeframe, data appears to be consistently    
+  available across all feature tags associated with the model.                  
+  Shell is asking to understand:                                                
+  Whether this behavior is expected when all feature tag data remains stable    
+  and continuously available?                                                   
+  If there are any internal model mechanisms, thresholds, or normalization      
+  processes in the C3 platform that could result in a constant risk score       
+  despite valid incoming data?                                                  
+  Are there any known conditions or configurations under which the model output 
+  does not change even when data is present?                                    
+  https://prodazshell.c3.ai/prod/cepdmrel/reliability/model-operations/models/9 
+  79cdbb1-aea9-4f68-a822-489a51e4f7ab                                           
+                                                                                
+  https://c3energy.atlassian.net/browse/SHEL-5829                               
+  36902_1.png                                                                   
+  Screenshot 2026-05-29 at 14.23.35.png                                         
+   , ZD 36832 - CVREL: Consistent Slow Performance in ‘Latest Excluded Feature’ 
+  Search Impacting Model Management Efficiency                                  
+  Link to the ticket.                                                           
+  Hi Ravi, Marco, Ebun, Kesiana,                                                
+  Shell reports that while attempting to remove a feature from the Model Ops    
+  model, the page is taking a long time to load. Additionally, the removed      
+  feature is reflecting very slowly in the ‘Excluded Features’ section.         
+  They believe this may be an intermittent issue, as they were unable to        
+  reproduce it. However, as discussed with Ravi and the TAS team, this appears  
+  to be a recurring performance issue.                                          
+  This was reported by Jeevarathinam.D@shell.com on 19th May.                   
+                                                                                
+  I will try to see if I find anything in Splunk and update you.                
+   , ZD 36900 - Request to Decomission ORE from V8                              
+  Link to the ticket.                                                           
+  Hi Ravi, Pasquale, Marco,                                                     
+  Shell requests the decommissioning of ORE from both dev and Prod.             
+  Can you please let me know the steps?                                         
+  Shell hasn't provided any timeline in the ticket.                             
+  Please let me know if I can assist.                                           
+   . In general the Post title should include the ZD number and ZD title, and   
+  the description should include link to the ZD ticket, tag relevent CoE team   
+  members, issue desciption, different than the ZD desiciption and a Jira link  
+  if needed ( I should decide). The Jira formar is similar to the Teams         
+  channel. If there are any attachments in the ZD file we should include them   
+  in the Teams channel and also in the Jira ticket if we create one. 2. You     
+  should decide CE/CV based on the ZD ticket desciption, title, or if they      
+  provide a link in the ZD ticket or envierment in the Zd ticket fields. Please 
+  let me know if you have any questions. The ZD mapping to Jira should be :     
+  Urgent -> P0, high -> P1, Normal -> P3, low -> P4.                            
+
+⏺ This gives me everything. Let me extract the patterns and verify the ticket
+  data shape so the skill references the right fields.
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ Everything's grounded now. Key facts confirmed from the data:
+
+  - Org detection: sideloaded organizations[].name == "Shell".
+  - CV vs CE: subject tags [CVREL] / [CE-REL] (also CEREL/CVREL variants), with
+  description/env-link/tags as fallback; ask if ambiguous (e.g. "CV/CE
+  Sync...").
+  - Linked Jira: custom field 21128838 (comma-separated, e.g. "EXC-37219, 
+  SHEL-5827") — a SHEL-#### key may already exist, in which case reuse it.
+  - Attachments: live on comments[].attachments[] (file_name, content_url).
+  - Priority map: Urgent→P0, High→P1, Normal→P3, Low→P4.
+  - Teams members (full names): Marco Sordi, Ravi Khadka, Ebun Adebiyi, Rik van
+  der Kooij, Kesiana Meco (CV) / Marco Sordi, Ravi Khadka (CE).
+
+  Writing the skill now.
+
+⏺ Write(.claude/skills/coe-escalate/SKILL.md)
+  ⎿  Wrote 164 lines to .claude/skills/coe-escalate/SKILL.md
+      1 ---
+      3 description: Draft a CoE Teams channel post (and, if needed, an i
+        r's CoE runbook. Currently supports the Shell CoE (CV/CE). Use wh
+        en Liron says "escalate ZD #### to the CoE", "draft a Teams post 
+         Jira for this", or invokes /coe-escalate. Drafts only — Liron cr
+      4 ---
+      6 # CoE Escalate — Teams post + Jira draft from a Zendesk ticket
+      7 
+        ; his queue lives in this
+        **drafts 
+     … +208 lines (ctrl+o to expand)
+
+⏺ Skill written at .claude/skills/coe-escalate/SKILL.md. Let me add it to the
+  project's skill list in CLAUDE.md so the docs stay accurate.
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 10 lines, removed 1 line
+      150    walkthrough (Urgent → High → Normal/Low) with closure-ready 
+           and
+      151    awaiting-ack sections at the top. Same conversational ending
+           .
+      152  
+      153 -Both skills explicitly delegate running the scripts to the use
+          -r.                                                            
+      153 +- **`coe-escalate`** — drafts a CoE Teams channel post (and, i
+          +f needed, an                                                  
+      154 +  internal Jira ticket) from a Zendesk ticket, following the c
+          +ustomer's CoE                                                 
+      155 +  runbook. Shell-only for now (CV → parent SHEL-4282; CE → par
+          +ent SHEL-3835),                                               
+      156 +  structured to extend to other CoEs. Detects CV vs CE from th
+          +e ticket,                                                     
+      157 +  reuses an already-linked `SHEL-` Jira when present, maps ZD 
+          +priority to                                                   
+      158 +  Jira (Urgent→P0, High→P1, Normal→P3, Low→P4), and lists tick
+          +et attachments                                                
+      159 +  to re-attach. Drafts only — Liron files the Jira and posts t
+          +o Teams.                                                      
+      160  
+      161 +Both `zd-status` skills explicitly delegate running the script
+          +s to the user;                                                
+      162 +`coe-escalate` likewise only drafts — Liron files/posts.      
+      163 +                                                              
+      164  ## Roadmap
+      165  1. [done] Pull open tickets assigned to me → JSON on disk (`zd
+           _pull.py`).
+      166  2. [done] Enrich with linked Jira issues (`zd_enrich.py`).
+⏺ Done. Created the coe-escalate skill (it's now live in the skill list) and
+  documented it in CLAUDE.md.
+
+  What it does
+
+  Invoke with a ZD ticket (e.g. "escalate ZD 36826 to the CoE" or
+  /coe-escalate). It then:
+
+  1. Checks data/tickets/<id>.json exists (prints the pull commands and stops if
+  not — never runs them itself).
+  2. Reads the ticket + linked Jira (custom field 21128838) + Teams thread.
+  3. Confirms the org is Shell (only CoE wired up; structured to extend).
+  4. Classifies CV vs CE from subject tags → description/env links → tags; asks
+  you if ambiguous.
+  5. Reuses an already-linked SHEL- Jira, or asks whether to draft a new one.
+  6. Drafts two paste-ready artifacts:
+    - Teams post — ZD <id> - <subject> title, ZD + Jira links, the right CoE
+  @mentions (CV: Marco/Ravi/Ebun/Rik/Kesiana, CE: Marco/Ravi), a rewritten issue
+  summary (not the raw ZD text), and attachment filenames.
+    - Jira — SHEL / Bug / parent SHEL-4282 (CV) or SHEL-3835 (CE), priority
+  mapped (Urgent→P0, High→P1, Normal→P3, Low→P4), blank assignee, label
+  jira_escalated, ZD link in the description.
+  7. For CV, links the CV Jobs Troubleshooting runbook.
+
+  It's draft-only (your option 1) — you file the Jira and post to Teams. The
+  skill notes the future Flow/Jira-create automation path.
+
+  Worth a quick test
+
+  Want to try it on a real ticket to tune the tone/format? ZD 36826 is a good CV
+  case (it's on disk, has a linked SHEL-5827, and you already wrote a real
+  Teams post for it) — so we can compare the skill's draft against your actual
+  post and adjust the template. Just say the word and I'll run the skill against
+  it.
+
+  One thing I left at runbook defaults: the CV/CE tag lists. Your real posts
+  sometimes add Niharika or Kris Low — the skill uses the runbook's fixed lists
+  and lets you add per-ticket. Flag if you'd rather it default differently.
+
+✻ Cogitated for 2m 19s
+
+❯ Can you add Niharika Miryala to the CE list so we can tag her as well? How    
+  should I run the skill? Do I need to run zd_refresh.sh before or the skill    
+  checks that the data on the disk is updated for today?                        
+
+⏺ Update(.claude/skills/coe-escalate/SKILL.md)
+  ⎿  Added 1 line, removed 1 line
+      77  | Track | Jira parent epic | Tag these CoE members |
+      78  | ----- | ---------------- | --------------------- |
+      79  | **CV** | `SHEL-4282` (Shell CvToRel - W3 After GoLive) | Marc
+          o Sordi, Ravi Khadka, Ebun Adebiyi, Rik van der Kooij, Kesiana 
+          Meco |
+      80 -| **CE** | `SHEL-3835` (Shell CeToRel - W3) | Marco Sordi, Ravi
+         - Khadka |                                                      
+      80 +| **CE** | `SHEL-3835` (Shell CeToRel - W3) | Marco Sordi, Ravi
+         + Khadka, Niharika Miryala |                                    
+      81  
+      82  These are the defaults; Liron may add/remove names per ticket (
+          the real posts sometimes add
+      83  Niharika, Kris Low, etc.).
+
+⏺ Added — CE list is now Marco Sordi, Ravi Khadka, Niharika Miryala.
+
+  How to run it
+
+  Two ways, both equivalent:
+  - Type /coe-escalate and include the ticket number (e.g. /coe-escalate 36826),
+  or
+  - Just ask in plain language: "escalate ZD 36826 to the CoE" / "draft a Teams 
+  post for ticket 36826".
+
+  If you don't give a ticket ID, it'll ask for one.
+
+  Do you need to run zd_refresh.sh first?
+
+  The skill checks for you — it won't proceed on missing data — but it can't 
+  refresh on its own (it never runs the zd_* scripts; that's your job, per our
+  standing rule). Specifically:
+
+  - No local file for that ticket (data/tickets/<id>.json missing) → it prints
+  the pull commands and stops. You run them, paste the output, re-invoke.
+  - File older than 24h → it tells you the age and asks "refresh first, or
+  proceed with current data?" You decide.
+  - File ≤24h old → it notes the timestamp and goes ahead.
+
+  So it's a freshness guard, not a freshness guarantee for today. Practical
+  guidance:
+
+  - If you've already run ./zd_refresh.sh today, just invoke the skill — it'll
+  confirm the data is fresh and proceed.
+  - If you haven't refreshed today (or you want the absolute latest, e.g. a
+  comment was just added in Zendesk), run ./zd_refresh.sh first, then invoke the
+  skill.
+
+  Note one nuance: the skill reads linked Jira from data/jira/ and the Teams
+  thread from data/teams/, which are populated by zd_enrich.py and zd_teams.py
+  (both part of zd_refresh.sh). So a full ./zd_refresh.sh gives the richest
+  draft; a bare zd_pull.py alone would still work but with thinner Jira/Teams
+  context.
+
+  Want me to run it against 36826 now so you can see a real draft?
+
+✻ Brewed for 22s
+
+❯ /coe-escalate                                                                 
+
+⏺ Which Zendesk ticket should I escalate? Give me the ZD number (e.g. 36826, the
+  CV one we discussed) and I'll pull together the Teams post + Jira draft.
+
+✻ Crunched for 6s
+
+❯ 36826                                                                         
+
+⏺ I'll work through the ticket data for 36826.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Data is fresh (1.3h old). Here's the escalation for ZD 36826.
+
+  Track: CV — subject is [CVREL], tag coe/dm, and the error is in
+  ReliabilityOrchestrator (CV REL). So parent epic SHEL-4282, CV tag list.
+
+  Jira: already exists — reuse, don't create. The ticket already links SHEL-5827
+  (CV Bug, parent should be SHEL-4282) and EXC-37219 (platform). No new Jira
+  needed. (FYI for mapping reference: ZD priority is normal → P3, but SHEL-5827 
+  is already filed as Unprioritized — adjust there if you want.)
+
+  Attachments: none pulled locally, though the ticket body references an "Error
+  Snip" and "Job snip" — re-attach those from Zendesk when you post.
+
+  ---
+  Teams post (ready to paste)
+
+  ZD 36826 - [CVREL] Model configue Job is failing when it is retrained with the
+  new dates
+  Link to the Zendesk ticket: https://c3energy.zendesk.com/agent/tickets/36826
+  Link to Jira: https://c3energy.atlassian.net/browse/SHEL-5827
+
+  Hi Marco, Ravi, Ebun, Rik, Kesiana,
+
+  Shell reports that a Model Config (retraining) job in CV REL fails every time
+  it is
+  retrained with new dates. Their investigation points to a "no features
+  available for
+  the specified date range" error:
+
+  Error invoking Python method
+  ReliabilityOrchestrator.TimeWindowRetrainingJob#startTrainingJob
+  executing in runtime Ry-data: AssertionError: No features available for the
+  specified date
+  range. (ReliabilityOrchestrator.TimeWindowRetrainingJob.py#157)
+
+  They've shared the job details and error in the screenshots on the ticket. Can
+  you please
+  take a look and advise on the next steps / a workaround?
+  (Remember to attach the error/job screenshots in the Teams post.)
+
+  CV triage: follow the CV Jobs Troubleshooting runbook →
+  https://c3energy.atlassian.net/wiki/spaces/SAM/pages/10222960703
+
+  ---
+  This is draft-only — you post to the Shell Customer issues channel (and
+  trim/extend the tag list as you like; the real thread for this one only tagged
+  Marco/Ebun/Kesiana).
+
+  Anything you want to add or change before you post — extra context, a sharper
+  ask, override the tag list, or include specific job/asset IDs?
+
+✻ Churned for 57s
+
+❯ No. I think it looks good.                                                    
+
+⏺ Great — glad it works. The coe-escalate skill is ready to use going forward:
+  just say "escalate ZD #### to the CoE" or /coe-escalate #### after a refresh.
+
+  When you're ready, the natural next step is the option-2 automation we flagged
+  (a Power Automate Flow to post to Teams, and a Jira-create call) — but that's
+  whenever you want it, not now.
+
+✻ Worked for 5s
+
+❯ /coe-escalate                                                                 
+
+⏺ Which Zendesk ticket should I escalate this time? Give me the ZD number.
+
+✻ Crunched for 2s
+
+❯ 37059. More details about this one: I see that a unit with lower case psig,   
+  we should ask the CoE if Shell should use a lower canse units. The error msg  
+  from the attachments is: {                                                    
+    "failedActionId" : "2872.15760310",                                         
+    "errorMsg" : "Error invoking Java method Unit#produce: Could not find       
+  definition for unit PSIG in database\n\n\tat                                  
+  c3.platform.typesys.value.unit.UnitUtil.unitNotFound(UnitUtil.java:24)\n\tat  
+  c3.platform.typesys.value.unit.Unit_Methods.produce(Unit_Methods.java:246)\n\ 
+  tat jdk.internal.reflect.GeneratedMethodAccessor618.invoke(Unknown            
+  Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.inv 
+  oke(DelegatingMethodAccessorImpl.java:43)\n\tat                               
+  java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat c3.platform. 
+  typesys.type.MethodType_Methods.lambda$8(MethodType_Methods.java:263)\n\tat   
+  c3.platform.typesys.type.TypeMeta_Methods.callFromCodeGen(TypeMeta_Methods.ja 
+  va:303)\n\tat c3.platform.typesys.type.TypeMeta_Impl.callFromCodeGen(TypeMeta 
+  _Impl.java:5069)\n\tat                                                        
+
+⏺ I'll pull the data for 37059.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Data is fresh (just pulled). Here's the escalation for ZD 37059.
+
+  Track: CV — subject [CV-REL], customer says it's the CV Prod application,
+  error is in the ReliabilityRisk_SensorAssociation workflow. So parent epic
+  SHEL-4282, CV tag list.
+
+  Jira: none currently linked (custom field 21128838 is empty). I think this one
+  warrants a Jira (recurring failures, customer asked to prioritize, clear
+  platform error) — I've drafted one below, but it's your call whether to file
+  it.
+
+  Attachments: PSIG unit.docx — re-attach it to the Teams post (and the Jira if
+  you file it). (The customer also mentioned a log file, but only PSIG unit.docx
+  came through in the ticket data.)
+
+  ---
+  Teams post (ready to paste)
+
+  ZD 37059 - [CV-REL] || INC14976107 || Sensor correlation jobs get failed in
+  C3.AI
+  Link to the Zendesk ticket: https://c3energy.zendesk.com/agent/tickets/37059
+  Link to Jira: https://c3energy.atlassian.net/browse/<SHEL-XXXX once filed>
+
+  Hi Marco, Ravi, Ebun, Rik, Kesiana,
+
+  Shell reports a high number of sensor correlation job failures in CV Prod.
+  They've
+  traced it to a configuration issue — the unit PSIG is not defined in the C3
+  database:
+
+  Error invoking Java method Unit#produce: Could not find definition for unit
+  PSIG in
+  database (c3.platform.typesys.value.unit.UnitUtil.unitNotFound).
+
+  Failing job IDs: CA:SNA:KFZT9118, CA:SNA:KPT9426, CA:SNA:KP096,
+  CA:SNA:KFZT9006
+  Workflow ID: ReliabilityRisk_SensorAssociation___50749715-5517-468b-bd80-dc8db
+  b01cbb9_2a0bddbc-159c-4456-812d-ef8cc3406293
+
+  Two questions for the CoE:
+  1. The error references uppercase "PSIG", which isn't in the DB — should Shell
+  be using
+     the lowercase unit "psig" instead? Is this a casing issue on their side?
+  2. Can Shell add the missing units themselves (if so, please share the
+  queries/steps), or
+     does this need to be handled by the C3 team?
+
+  Shell has asked us to prioritize given the volume of failures. Can you please
+  take a look?
+
+  PSIG unit.docx
+
+  CV triage: CV Jobs Troubleshooting runbook →
+  https://c3energy.atlassian.net/wiki/spaces/SAM/pages/10222960703
+
+  ---
+  Jira draft (if you file it)
+
+  - Project: SHEL (SHELL-COE) · Type: Bug · Parent: SHEL-4282
+  - Summary: [CV-REL] Sensor correlation jobs failing in CV Prod — unit PSIG not
+  defined in database
+  - Priority: ZD is normal → P3 (customer requested prioritization — consider 
+  bumping)
+  - Reporter: Liron Stroh · Assignee: (blank) · Labels: jira_escalated
+  - Description:
+  Shell reports a high number of sensor correlation job failures in CV Prod,
+  traced to a
+  config issue: the unit PSIG is not defined in the C3 database.
+
+  Error invoking Java method Unit#produce: Could not find definition for unit
+  PSIG in
+  database (UnitUtil.unitNotFound).
+
+  Failing job IDs: CA:SNA:KFZT9118, CA:SNA:KPT9426, CA:SNA:KP096,
+  CA:SNA:KFZT9006
+  Workflow ID: ReliabilityRisk_SensorAssociation___50749715-5517-468b-bd80-dc8db
+  b01cbb9_2a0bddbc-159c-4456-812d-ef8cc3406293
+
+  Open question: should Shell use the lowercase unit "psig"? Can they add
+  missing units
+  themselves, or does C3 need to?
+
+  Link to Zendesk ticket: https://c3energy.zendesk.com/agent/tickets/37059
+  - Attachments: PSIG unit.docx
+
+  ---
+  Draft-only — you file the Jira (if you want it) and post to the Shell Customer
+  issues channel, dropping the real SHEL-XXXX link into the post once filed.
+
+⏺ User answered Claude's questions:
+  ⎿  · Do you want to file the Jira for ZD 37059? → Yes, But I will do that 
+     manually, just provide the details and I will create the Jira and add the 
+     link to the post
+
+⏺ Perfect — everything you need is in the draft above. Quick recap of your
+  steps:
+
+  1. File the Jira in SHEL using the Jira draft section (Bug, parent SHEL-4282,
+  label jira_escalated, attach PSIG unit.docx).
+  2. Copy the new SHEL-XXXX browse URL into the Teams post's Link to Jira: line
+  (replacing the placeholder).
+  3. Post to the Shell Customer issues channel and attach PSIG unit.docx.
+
+  Ping me if you want me to re-render the Teams post with the real Jira key once
+  you've filed it.
+
+✻ Brewed for 56s
+
+※ recap: We built the coe-escalate skill and used it to draft a Teams post plus Jira details for ZD 37059. Next: you file the Jira in SHEL, add its link to the post, and post to the Shell channel. (disable recaps in /config)
+❯ That looks good. but can you update the skill the C3 is us and it is better   
+  to write for example 'or do we need to' and not 'or does C3 need to'          
+
+⏺ Update(.claude/skills/coe-escalate/SKILL.md)
+  ⎿  Added 4 lines
+      123  - **Title** = `ZD <id> - <subject>` (the subject already carri
+           es `[CVREL]`/`[CE-REL]`).
+      124  - **Description must differ from the ZD description** — summar
+           ize and sharpen it using the
+      125    ticket body, comments, Teams thread, and Jira context. Pull 
+           out IDs and links.
+      126 +- **Voice: C3 is "we"/"us".** Liron and the CoE are all C3 — w
+          +rite about C3 in the first                                    
+      127 +  person, never in the third person. E.g. "can Shell add these
+          + units, or do **we** need to?"                                
+      128 +  — not "…or does **C3** need to?". The customer is "Shell" / 
+          +"they"; our side is "we"/"us"/                                
+      129 +  "our team".                                                 
+      130  - List attachment **file names** (from step 2) at the bottom a
+           nd remind Liron to attach the
+      131    actual files in Teams.
+      132  - Render it as a ready-to-paste block.
+
+⏺ Done — updated the skill so the CoE-facing drafts always write C3 in the first
+  person ("we"/"us"/"our team") and keep "Shell"/"they" for the customer.
+
+  Let me also save this as a preference, since it likely applies to anything I
+  draft on your behalf (Teams posts, ZD replies, KB articles), not just this
+  skill.
+
+  Recalled 1 memory, wrote 3 memories (ctrl+o to expand)
+
+⏺ All set. The coe-escalate skill now enforces first-person voice for C3
+  ("we"/"us") in its drafts, and I've saved it as a general preference so I
+  apply it to any ZD/Jira/Teams/KB text I draft for you going forward.
+
+✻ Cooked for 35s
+
+❯ Nice, let's have the rest of the feature as phase 2. Do we have the details   
+  we want for them? Also for phase 1, I might want to add more project, can you 
+  please also add the details on how to do the same process for other           
+  projects?                                                                     
+
+⏺ Good questions. Let me answer the phase-2 readiness honestly, then add the
+  "other projects" docs you asked for.
+
+  Phase 2 — do we have the details?
+
+  Phase 2 is the two automations we flagged: auto-create the Jira and auto-post 
+  to Teams. Status is uneven:
+
+  Jira auto-create — ~80% there. We have: the Atlassian token in .env, site
+  c3energy.atlassian.net (cloudId d5fcd4ce-4a08-4ae0-8a83-234042f56a24), project
+  SHEL, type Bug, parent epics, label jira_escalated, and your reporter
+  accountId (642475989d2bc6c90a8c6a79). Gaps: (1) the real SHEL priority option 
+  IDs for the P0/P1/P3/P4 mapping (easy to fetch via createmeta), and (2) if we
+  want auto-attachments, zd_pull.py stores attachment metadata only — we'd need
+  to download the bytes from the ZD content_url first.
+
+  Teams auto-post — the real gaps are here. We have the target channel from the
+  read Flow's data (teamName=Shell Platform, channelName=Customer issues,
+  groupId=3c4a8a96-…, thread 19:7f1d28da…@thread.tacv2). Gaps: (1) a new Power 
+  Automate Flow that posts a channelMessage (the current TEAMS_FLOW_URL only
+  reads) — you'd build it and add e.g. TEAMS_POST_FLOW_URL to .env; (2) CoE 
+  members' AAD user IDs — Graph @mentions need them, and we don't have them yet;
+  (3) attachment upload to Teams is multi-step (file → channel SharePoint →
+  reference).
+
+  So: Jira side is close; Teams side needs a Flow + the AAD IDs before it's
+  buildable. I'll record this so it's not lost.
+
+  Now adding the "other projects" docs to the skill:
+
+⏺ Update(.claude/skills/coe-escalate/SKILL.md)
+  ⎿  Added 30 lines
+       85  For **CV** tickets, also point Liron at the **CV Jobs Troubles
+           hooting** runbook for triage:
+       86  `https://c3energy.atlassian.net/wiki/spaces/SAM/pages/10222960
+           703`.
+       87  
+       88 +### Adding another CoE / project (how to extend this skill)   
+       89 +                                                              
+       90 +This skill is Shell-only today but built to extend. To onboard
+          + a new customer CoE, gather the                               
+       91 +details below (usually from that customer's runbook), then mak
+          +e the edits listed after.                                     
+       92 +                                                              
+       93 +**Details to collect per CoE:**                               
+       94 +1. **Org match** — the exact string in the ticket's `organizat
+          +ions[].name` (step 3 keys off it).                            
+       95 +2. **Track taxonomy** — does this CoE split work into sub-trac
+          +ks (Shell = CV / CE) or is it a                               
+       96 +   single track? List the tracks and how to detect each from t
+          +he ticket (subject tags,                                      
+       97 +   env/app URLs, tags, product custom fields) — the equivalent
+          +s of step 4's signals.                                        
+       98 +3. **Jira target per track** — project key, issue type (defaul
+          +t `Bug`), and parent epic key.                                
+       99 +4. **CoE member tag list per track** — full display names to @
+          +mention.                                                      
+      100 +5. **Teams channel** — the team + channel the post goes to.   
+      101 +6. **Triage/runbook links** — any "follow these steps" page to
+          + surface (CV's troubleshooting                                
+      102 +   page is the Shell example).                                
+      103 +7. **Priority mapping** — only if it differs from the default 
+          +Urgent→P0 / High→P1 / Normal→P3                               
+      104 +   / Low→P4.                                                  
+      105 +                                                              
+      106 +**Edits to make once you have them:**                         
+      107 +- **Step 3** — add the new org name to the supported set (stop
+          + only if the org matches no                                   
+      108 +  configured CoE).                                            
+      109 +- **Step 4** — add a new "### <Customer> runbook rules" block:
+          + the detection signals, a                                     
+      110 +  track → parent-epic → tag-list table (like Shell's), and any
+          + triage link.                                                 
+      111 +- Leave steps 5–8 as-is — Jira/Teams draft mechanics are CoE-a
+          +gnostic; they just consume the                                
+      112 +  parent epic, project, tag list, and channel chosen above.   
+      113 +                                                              
+      114 +Keep each CoE's rules in its own clearly-labeled block so they
+          + don't bleed together. When a                                 
+      115 +ticket's org matches a configured CoE, use that CoE's block; o
+          +therwise say the org isn't                                    
+      116 +configured yet and stop.                                      
+      117 +                                                              
+      118  ## 5. Jira: reuse or create?
+      119  
+      120  - If a `SHEL-####` key is already linked (step 2), **reuse it*
+           * — no new Jira. Use its
+
+⏺ Now let me record the phase-2 details in the project roadmap so they persist.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 21 lines, removed 2 lines
+      168     via a Power Automate Flow).
+      169  4. [done] Triage digest (`zd_digest.py` → `triage.md`) and Cla
+           ude skills
+      170     (`zd-status`, `zd-status-full`) for the briefing.
+      171 -5. (Maybe) snapshot diffing across runs to highlight what chan
+          -ged.                                                          
+      172 -6. (Maybe) post replies / internal notes back to Zendesk.     
+      171 +5. [done, phase 1] CoE escalation drafts (`coe-escalate` skill
+          +): Teams post +                                               
+      172 +   Jira draft from a ZD ticket, Shell-only, extensible to othe
+          +r CoEs.                                                       
+      173 +6. (Phase 2 — `coe-escalate` automation) Auto-file the Jira an
+          +d auto-post to                                                
+      174 +   Teams instead of drafting. Readiness:                      
+      175 +   - **Jira auto-create (~80% ready):** have Atlassian token i
+          +n `.env`, site                                                
+      176 +     `c3energy.atlassian.net` (cloudId `d5fcd4ce-4a08-4ae0-8a8
+          +3-234042f56a24`),                                             
+      177 +     project `SHEL`, type `Bug`, parent epics (CV `SHEL-4282` 
+          +/ CE `SHEL-3835`),                                            
+      178 +     label `jira_escalated`, reporter accountId `642475989d2bc
+          +6c90a8c6a79`.                                                 
+      179 +     POST `/rest/api/3/issue` (description must be ADF). Gaps:
+          + real SHEL priority                                           
+      180 +     option IDs for P0/P1/P3/P4 (fetch via createmeta); attach
+          +ments need the file                                           
+      181 +     bytes (download from ZD `content_url` — `zd_pull.py` keep
+          +s metadata only) and                                          
+      182 +     a 2-step upload to `/issue/{key}/attachments`.           
+      183 +   - **Teams auto-post (needs setup):** target = Shell Platfor
+          +m team, "Customer                                             
+      184 +     issues" channel (`groupId=3c4a8a96-f11a-4cdf-8f54-79da380
+          +66963`, thread                                                
+      185 +     `19:7f1d28da1ff847609a26f5718d98e2e8@thread.tacv2`, from 
+          +the read Flow data).                                          
+      186 +     Gaps: (a) a NEW Power Automate Flow that POSTS a channelM
+          +essage — current                                              
+      187 +     `TEAMS_FLOW_URL` only reads; add e.g. `TEAMS_POST_FLOW_UR
+          +L` to `.env`;                                                 
+      188 +     (b) CoE members' AAD user IDs for Graph @mentions; (c) at
+          +tachment upload                                               
+      189 +     (file → channel SharePoint → reference).                 
+      190 +7. (Maybe) snapshot diffing across runs to highlight what chan
+          +ged.                                                          
+      191 +8. (Maybe) post replies / internal notes back to Zendesk.     
+      192  
+      193  ## Conventions
+      194  - Never commit `.env` or anything under `data/`.
+
+⏺ Done both:
+
+  1. Phase 1 — extending to other projects: added an "Adding another CoE / 
+  project" section to the skill. It lists the 7 details to collect per CoE (org
+  match, track taxonomy + detection signals, Jira project/parent per track,
+  member tag list, Teams channel, triage links, priority mapping) and the exact
+  edits to make (steps 3 and 4) — leaving the Jira/Teams draft mechanics
+  untouched since they're CoE-agnostic. So when you want to add another
+  customer, just hand me their runbook and I'll slot in a new rules block.
+  2. Phase 2 — readiness captured in the CLAUDE.md roadmap (items 6) so
+  nothing's lost: the Jira-create knowns/gaps (priority option IDs, attachment
+  bytes) and the Teams-post knowns/gaps (new posting Flow, AAD IDs for
+  @mentions, attachment upload).
+
+  Short answer on "do we have the details": Jira auto-create is close — only the
+  SHEL priority IDs and attachment-bytes handling are missing, both easy to
+  get. Teams auto-post is blocked on two things only you can produce: a posting
+  Flow in Power Automate and the CoE members' AAD user IDs. Whenever you're
+  ready to start phase 2, get me those two and I can wire the Jira side up in
+  parallel.
+
+✻ Cogitated for 1m 37s
+
+※ recap: Goal: build the coe-escalate skill that drafts Teams posts and Jira tickets from Zendesk tickets. Phase 1 is done and tested, with docs added for extending to other projects. Next: start phase 2 automation when you provide a Teams posting Flow and CoE members' AAD IDs. (disable recaps in /config)

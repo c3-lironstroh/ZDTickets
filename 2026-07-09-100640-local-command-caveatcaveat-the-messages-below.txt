@@ -1,0 +1,3052 @@
+claude --resume 745c05fd-1ea2-4000-83d2-70a24cee3eabents
+
+╭─── Claude Code v2.1.153 ─────────────────────────────────────────────────────╮
+│                                          │ Tips for getting started          │
+│            Welcome back Liron!           │ ✔ Run /init to create a CLAUDE.m… │
+│                                          │ ───────────────────────────────── │
+│                 ▗ ▗   ▖ ▖                │ What's new                        │
+│                                          │ Bug fixes and reliability improv… │
+│                   ▘▘ ▝▝                  │ Added `requiredMinimumVersion` a… │
+│                                          │ Added `/plugin list` command to … │
+│   Opus 4.7 · Claude Enterprise · C3 AI   │ /release-notes for more           │
+│            ~/github/ZDTickets            │                                   │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+
+❯ /clear                                                                        
+  ⎿  (no content)
+
+❯ /zd-status                                                                    
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Data is ~72 hours old (triage.md from 2026-06-19 10:50, today is 2026-06-22).
+
+  Recommend refreshing before briefing:
+
+  cd /Users/lironstroh/github/ZDTickets
+  ./zd_refresh.sh
+
+  Or individually:
+  source .venv/bin/activate
+  python zd_pull.py
+  python zd_enrich.py
+  python zd_teams.py
+  python zd_digest.py
+
+⏺ User answered Claude's questions:
+  ⎿  · Refresh first, or brief with the current 3-day-old data? → Refresh first 
+     (recommended)
+
+⏺ Run the refresh and paste the output back, then re-invoke /zd-status:
+
+  cd /Users/lironstroh/github/ZDTickets
+  ./zd_refresh.sh
+
+✻ Cooked for 16s
+
+※ recap: You wanted a quick Zendesk queue brief, but triage.md is ~72 hours old, so I recommended refreshing first and you agreed. Next action: run ./zd_refresh.sh and paste the output back so I can brief on fresh data.
+
+❯ Done. Can you review the results?                                             
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Snapshot (triage.md generated 2026-06-22 09:27 UTC)
+  - 45 open tickets, 40 flagged
+
+  Action signals
+  - closure_ready: 0
+  - awaiting_customer_ack: 1
+  - customer_waiting: 1
+  - unassigned_jira: 9
+  - stale: ~28
+  - resolution_lang: 3
+
+  Top 3 things to do today
+  1. #36984 [high/open] — SSO users aren't able to view type documentation —
+  customer_waiting:6d ago, you owe a reply.
+  2. #35886 [high/open] — Defect: Not persisting previous-day values for Actual
+  Inventory — IO-9392 still unassigned after 27d ZD idle / 250d customer silent.
+   Push for an owner.
+  3. #36124 [high/open] — Missing Arithmetic/Weighted Average in Fill Rate
+  filter — IO-10107 unassigned, 27d ZD idle / 33d Jira idle. Push for an owner.
+
+  Queue note: no Urgent open, no closure-ready. The pattern is High-severity
+  defects piling up on unassigned IO-* Jiras (9 total).
+
+⏺ User answered Claude's questions:
+  ⎿  · Where do you want to dig in? → Can you go over Shell tickets? Later ConEn
+      tickets?
+
+⏺ Let me pull org context to make sure I'm identifying the right tickets.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Pulling latest activity on the Shell tickets so I can recommend next steps for
+   each.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Shell tickets — 4 open, all Normal priority
+
+  All four show the same pattern: you've already nudged recently and are waiting
+   on Kasarla (or Swetha). You're not the blocker on any of them.
+
+  Ticket: #36768 [CEREL] March alerts in CE
+  Status: pending
+  Last move: You nudged Kasarla 6/17 (5d ago) re: unknown asset IDs
+  Customer last seen: 6/12
+  Recommended action: Wait 2 more days, then nudge again if silent. Acceptable
+  to
+     escalate to Shell account team if no reply by 6/26.
+  ────────────────────────────────────────
+  Ticket: #36826 [CVREL] Model configure Job failing
+  Status: open
+  Last move: You posted holding update 6/17 (5d ago) — team working with
+  Platform
+    on EXC-37219 (Jeff Fischer)
+  Customer last seen: 6/08
+  Recommended action: No customer ping needed. Internal: chase Jeff Fischer /
+    Platform on EXC-37219 — Jira idle 5d, no Shell-side workaround yet.
+  ────────────────────────────────────────
+  Ticket: #36902 [CEREL] Norco flatline risk score
+  Status: pending
+  Last move: You proposed closing (OCSVM deprecated) 6/15, nudged 6/19 (3d ago)
+  Customer last seen: 6/08
+  Recommended action: Wait through end of week, then escalate. This one is close
+
+    to closure — once Kasarla confirms, it can resolve as "not relevant / OCSVM
+    deprecating".
+  ────────────────────────────────────────
+  Ticket: #36953 [CE-REL] Mars ZAN-701 back-dated alert
+  Status: pending
+  Last move: You posted full RCA 6/12, nudged Swetha 6/17 (5d ago)
+  Customer last seen: 6/04
+  Recommended action: Wait 2 more days, then nudge or escalate. RCA is complete
+  —
+     just needs customer ack to close.
+
+  Net read: Shell side is healthy. You've cleared your queue here; the
+  bottleneck is customer ack. Two of these (#36902, #36953) are close-able once
+  the customer responds — if they go silent another week, escalate to the Shell
+  account team rather than nudging again.
+
+  Want me to move on to ConEd next?
+
+✻ Worked for 1m 37s
+
+❯ Yes                                                                           
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ ConEd tickets — 7 open, 1 customer_waiting
+
+  You're the bottleneck on #36984, and three others are quiet customer-side
+  after a question from you.
+
+  Needs action from you
+
+  Ticket: #36984 SSO users can't view type docs
+  Priority: high/open
+  Situation: Andrew replied 6/16 confirming SSO users could see docs previously.
+
+    You haven't replied (6d). No Jira filed yet.
+  Recommended action: Top priority. Reply + file a Jira (probably PLAT/Docs).
+  ────────────────────────────────────────
+  Ticket: #36802 AI Studio long-running on Leader
+  Priority: high/open
+  Situation: You asked Andrew on 5/29 to confirm PG-table truncation resolved
+  it.
+    No reply in 24d. Teams hit says "issue not fully resolved yet" — ambiguous.
+  Recommended action: Customer-silent nudge — ping Andrew for confirmation. If
+    still broken, reopen PLAT-149090 (currently Pending).
+  ────────────────────────────────────────
+  Ticket: #36869 MlOperationsJob version conflict
+  Priority: high/pending
+  Situation: You suggested 6/12 reducing batch size from 25 to 10/15. Sho silent
+
+    10d.
+  Recommended action: Customer-silent nudge — ask Sho if they tested the batch
+    size reduction.
+  ────────────────────────────────────────
+  Ticket: #36604 AMI Freeform Filter
+  Priority: high/hold
+  Situation: Your own CONED-1168 in "In Review – QA" since 5/15. ZD idle 31d /
+    Jira idle 38d.
+  Recommended action: Status check on yourself / CoE — is QA deploy stuck? Move
+    it forward or update ConEd.
+
+  Holding pattern — no action needed yet
+
+  ┌─────────────────┬─────────────────────────────────────┬────────────────┐
+  │     Ticket      │              Last move              │    Wait for    │
+  ├─────────────────┼─────────────────────────────────────┼────────────────┤
+  │ #36533 c3CSV    │ You asked Jeff Fischer for ETA on   │                │
+  │ nested fields   │ EXC-37009 (12d ago). Workaround     │ Platform ETA.  │
+  │                 │ already given to customer.          │                │
+  ├─────────────────┼─────────────────────────────────────┼────────────────┤
+  │ #36764 GenAI    │ You posted 6/17 that V8.9 upgrade   │ V8.9           │
+  │ Amended         │ resolves it.                        │ deployment to  │
+  │ Questions       │                                     │ ConEd.         │
+  ├─────────────────┼─────────────────────────────────────┼────────────────┤
+  │ #36806 CVO Map  │ You posted 6/17 that team is        │                │
+  │ Legends         │ working on fix. CONED-1172 is "In   │ PR merge.      │
+  │                 │ Review – PR".                       │                │
+  └─────────────────┴─────────────────────────────────────┴────────────────┘
+
+  Net read: ConEd has more on-you work than Shell. #36984 is the only true
+  customer_waiting in your queue — start there. Then knock out the three
+  customer-silent nudges (#36802, #36869) and the self-check on #36604.
+
+  Want to draft the #36984 reply + Jira, or move on to another cut (Baker Hughes
+   is your biggest org with 31 tickets)?
+
+✻ Crunched for 45s
+
+※ recap: You're triaging your Zendesk queue; we just finished Shell (healthy, waiting on customer) and ConEd (4 need action). Next: decide whether to draft a reply + Jira for #36984 (SSO type docs, customer_waiting 6d) or move to Baker Hughes.
+
+❯ Can review all BH tickets? Please focus on assiged Jira tickets               
+
+  Ran 2 shell commands (ctrl+o to expand)
+⏺ Baker Hughes — assigned-Jira tickets (7 of 31)
+
+  Skipping the 9 unassigned IO-* (different problem — those need PM intervention
+   to get owners). Focusing on the 7 with a real human on the Jira side.
+
+  Send the close note today
+
+  Ticket: #35694 Missing data in Raw Actual Lead Time
+  Jira: EXC-35590 [Closed, Qiang Yao]
+  State: Jira closed 2026-03-30 — almost 3 months ago. ZD idle 27d. Flagged
+    awaiting_customer_ack.
+  Why: Jira is fully resolved (workaround = archive future releases). Send the
+    close-out summary to BH and close the ZD.
+
+  Nudge Jira owners — stale assigned tickets
+
+  Ticket: #36597 Total Cost / local cost values switched (exported savings) —
+    high
+  Jira: SO-10218
+  Assignee: Hadas Levi
+  Jira state: Open
+  Last Jira activity: 5/26 "Issue reproduced" — 27d Jira idle
+  Push: Push Hadas — this is the highest-priority of her four.
+  ────────────────────────────────────────
+  Ticket: #36596 Euro transactions show $ — normal
+  Jira: SO-10219
+  Assignee: Hadas Levi
+  Jira state: Open
+  Last Jira activity: 5/26 "Issue reproduced" — 27d Jira idle
+  Push: Bundle with SO-10218 nudge to Hadas.
+  ────────────────────────────────────────
+  Ticket: #36274 Projected Inventory inconsistent axis — high
+  Jira: IO-9896
+  Assignee: Saloni Khasgiwala
+  Jira state: In Progress
+  Last Jira activity: Jira updated 6/09; your last comment to @Qarnain was 5/13
+  Push: Ask Saloni/Qarnain for an ETA — In Progress for 6+ weeks.
+
+  Active — no immediate push needed
+
+  ┌───────────────────────────┬─────────────┬──────────────────────────────┐
+  │          Ticket           │    Jira     │        Why no action         │
+  ├───────────────────────────┼─────────────┼──────────────────────────────┤
+  │ #36275 Recommendation     │ IO-9897 (Da │ Saloni added @Vaibhavi       │
+  │ Volatility chart — high   │  Wang)      │ mention 6/09; Jira updated   │
+  │                           │             │ 6/15. Moving.                │
+  ├───────────────────────────┼─────────────┼──────────────────────────────┤
+  │ #36527 Sort on Rule       │ SO-10160    │ Automated Validation ran     │
+  │ Status — normal           │ (Hadas      │ 6/05 — likely heading toward │
+  │                           │ Levi)       │  fix verification.           │
+  ├───────────────────────────┼─────────────┼──────────────────────────────┤
+  │ #36616 Loading indicator  │ SO-10220    │ Automated Validation ran     │
+  │ on Items Upcoming Orders  │ (Hadas      │ 6/05 — same as SO-10160.     │
+  │ — normal                  │ Levi)       │                              │
+  └───────────────────────────┴─────────────┴──────────────────────────────┘
+
+  Net read
+
+  - One easy win: close #35694 — that's been sitting awaiting_customer_ack for
+  12 weeks with a closed Jira.
+  - One Hadas nudge covers two stuck SO-* defects (SO-10218 high + SO-10219
+  normal), both at 27d Jira idle. Worth a single Slack/Teams ping rather than
+  two separate comments.
+  - One Saloni/Qarnain check-in on IO-9896 — In Progress is good but no visible
+  movement in 6 weeks.
+  - The other three are moving on their own.
+
+  Side note on the unassigned IO- (9 tickets)*: that's a structural problem — IO
+   PMs are sitting on 9 BH-reported defects with no owner. Worth raising as a
+  batch with IO leadership separately rather than as 9 individual nudges.
+
+  Want to draft the #35694 close note, or the Hadas nudge covering SO-10218 +
+  SO-10219?
+
+✻ Baked for 1m 10s
+
+※ recap: You're triaging your Zendesk queue with me; we just finished reviewing the 7 Baker Hughes tickets with assigned Jiras. Next action: pick whether to draft the #35694 close note or the Hadas nudge for SO-10218 + SO-10219.
+
+❯ Are all the rest of BH tickets are not assgined?                              
+
+⏺ Good catch — let me verify by category.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ No — there are three distinct buckets. Recount: 30 BH tickets total, broken
+  down as:
+
+  Bucket 1 — Assigned Jira (7) — covered above
+
+  Bucket 2 — Jira filed but unassigned (9)
+
+  All IO-* tickets sitting in an IO PM backlog with no owner:
+  - IO-9392 (#35886, high), IO-10107 (#36124, high), IO-10146 (#36605, high),
+  IO-10338 (#36998, high)
+  - IO-9941 (#36288), IO-9997 (#36289), IO-10062 (#36347), IO-10130 (#36523),
+  IO-10078 (#36388, low)
+
+  Four are High. This is a batch escalation to IO leadership, not 9 separate
+  nudges.
+
+  Bucket 3 — Bot/queue "assignee" (2) — functionally unassigned
+
+  - #36244 EXC-36533 — assignee data.jira@c3.ai (mailbox)
+  - #36939 OP-63470 — assignee ops-triage (queue)
+
+  Bucket 4 — No Jira filed at all (12)
+
+  Ticket: #36964 Icenter dashboard missing 15d of messages
+  Priority: high
+  ZD idle: 4d
+  Note: High priority, no Jira filed. Needs one.
+  ────────────────────────────────────────
+  Ticket: #37007 History Recommendations tab not retained
+  Priority: normal
+  ZD idle: 6d
+  Note: No Jira, no flags either.
+  ────────────────────────────────────────
+  Ticket: #37016–#37026 (10 tickets) — Alerts/Savings/POL defects
+  Priority: normal
+  ZD idle: 3d each
+  Note: Filed ~3 days ago by BH. Likely still in your triage queue waiting to be
+
+    Jira-fied. Most are customer_silent:5d.
+
+  Net read
+
+  You really have two structural problems on BH that dwarf the per-ticket
+  nudges:
+
+  1. No-Jira backlog (12) — especially the 10-defect #37016-#37026 cluster filed
+   3d ago. These need triage → Jira creation in batch. #36964 (high) is the most
+   overdue at 6d without a Jira.
+  2. Unassigned-Jira backlog (9) — IO PMs are holding 9 BH defects with no
+  owner, 4 of them High. Worth escalating to IO PM lead as a batch.
+
+  The per-ticket Hadas/Saloni/EXC nudges from earlier are real but small in
+  comparison.
+
+  Want me to draft the IO escalation note (batch of 9), or help you batch-file
+  Jiras for the #37016-#37026 cluster?
+
+✻ Cooked for 46s
+
+※ recap: You're triaging your Zendesk queue by org; we just finished Baker Hughes and found two batches needing action: 9 unassigned IO-* Jiras and 12 BH tickets with no Jira filed. Next: pick which batch to tackle first.
+
+❯ /zd-status-full                                                               
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data fresh (triage.md generated today 10:43 UTC). Reading the digest.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Snapshot
+
+  - 47 open · 45 flagged (triage.md 2026-06-24 09:43 UTC)
+  - 0 closure-ready · 1 awaiting-ack · 1 customer_waiting · 10 unassigned_jira ·
+   ~34 stale · 3 resolution_lang
+  - 3 new since the 06-22 brief: #36917 (Shell), #37046 (BH disk alert), #37051
+  (BH GenAI enh)
+
+  Closure-ready (0)
+
+  None.
+
+  Awaiting customer ack (1)
+
+  - #35694 [normal/open] BH — Missing Data in 'Raw Actual Lead Time (days)'
+    - EXC-35590 Closed (Qiang Yao) · ZD idle 29d
+    - Send the close note now. This has been sitting 12 weeks since Jira closed.
+   Easy win.
+
+  Customer waiting (you owe a reply)
+
+  - #37007 [normal/open] BH — History Recommendations Tab Not Retained After
+  Navigation
+    - ZD idle 8d · customer_waiting:8d ago
+    - Reply now. Either ask clarifying Q's or file a Jira (no Jira yet).
+
+  ---
+  High (15, all flagged)
+
+  IO defects, unassigned Jira — push IO PMs as a batch
+
+  - #35886 [open] Not persisting prev-day values · IO-9392 Open/unassigned ·
+  Jira idle 5d · customer 252d silent
+  - #36124 [open] Missing Arithmetic/Weighted Avg in Fill Rate · IO-10107
+  unassigned · Jira idle 35d · 196d silent
+  - #36605 [open] Generated-On date format inconsistent · IO-10146 unassigned ·
+  Jira idle 29d · 72d silent
+  - #36998 [open] App throws 500 after sort+nav · IO-10338 unassigned · Jira
+  idle 9d · 9d silent
+
+  → One escalation to IO PM lead covering all four.
+
+  IO assigned — in motion
+
+  - #36274 [open] Projected Inventory inconsistent axis · IO-9896 In Progress
+  (Saloni K.) · Jira idle 2d → moving, light check-in OK
+  - #36275 [open] Recommendation Volatility chart label · IO-9897 Open (Da Wang)
+   · Jira idle 2d → moving, no action
+
+  SO assigned (Hadas Levi)
+
+  - #36597 [open] Total/local cost values switched · SO-10218 Open (Hadas) ·
+  Jira idle 1d → activity is back, no nudge needed today
+
+  CONED — internal team owns it
+
+  - #36764 [hold] GenAI Amended Questions · CONED-1196 In Progress (Siyal) · 8.9
+   upgrade is the fix · resolution_lang:fixed in
+  - #36806 [open] CVO Map Legends Illegible · CONED-1172 In Review – PR (Suliz)
+  · Jira idle 7d → wait for PR merge
+  - #36802 [open] AI Studio long-running on Leader · PLAT-149090 Pending
+  (Vedant) · Jira idle 1d · Teams says "not fully resolved yet" → nudge customer
+   to confirm and reopen Jira if still broken
+  - #36604 [hold] AMI Freeform Filter · CONED-1168 In Review – QA (you) · ZD
+  idle 33d / Jira idle 1d → Jira moved, but ZD silent a month → post a customer 
+  status update
+
+  Other
+
+  - #36919 [open] Bank shows company name · DE-489 In Review (you) · Jira idle
+  1d → moving
+  - #36869 [pending] MlOperationsJob version conflict · EXC-37204 In Review
+  (Dennis Wang) · Jira idle 1d → moving, but customer silent 13d — light nudge 
+  to Sho to confirm batch-size workaround
+  - #36964 [open] Icenter dashboard 15d gap (QE) · no Jira filed · 12d customer
+  silent → file a Jira
+  - #36984 [open] SSO users can't see type docs · no Jira filed · 8d customer
+  silent → file a Jira; you replied last so it can sit a few more days
+
+  ---
+  Normal (31, 29 flagged)
+
+  Hadas Levi — SO batch
+
+  - #36527 Sort on Rule Status · SO-10160 Jira idle 1d → moving
+  - #36596 Euro txns show $ · SO-10219 Jira idle 1d → moving
+  - #36616 Loading indicator stuck · SO-10220 Jira idle 1d → moving
+
+  → No action; Hadas's queue is active.
+
+  Unassigned IO — same batch as High
+
+  - #36288 Active Tab incorrect · IO-9941 · 153d silent
+  - #36289 Filter Panel Config Load Fails · IO-9997 · 145d silent
+  - #36347 App intermittently fails on nav · IO-10062 · 47d silent
+  - #36523 Δ Max Value/Quantity inverted · IO-10130 · 34d silent
+
+  Shell — SHEL-5823/5829/5830/5835 all on Ravi Khadka
+
+  - #36768 [pending] March alerts open in CE · Jira idle 15d · 12d silent →
+  wait/escalate end of week
+  - #36902 [pending] Norco flatline risk score · Jira idle 26d · 16d silent →
+  close-able once Kasarla acks (OCSVM deprecated)
+  - #36917 [pending] -129% Top 10 contributors (NEW since 06-22) · Jira idle 23d
+   → push Ravi on SHEL-5830
+  - #36953 [pending] Mars ZAN-701 back-dated · Jira idle 12d · 16d silent →
+  wait/escalate
+
+  → All four bottlenecked on Shell side; Ravi's Jiras all aging. One escalation 
+  note covers all four.
+
+  Other assigned-Jira
+
+  - #36533 [open] c3CSV nested fields · EXC-37009 (Jeff Fischer) · 14d silent →
+  ask Jeff for ETA
+  - #36826 [open] CVREL model configure failing · EXC-37219 (Jeff Fischer) ·
+  Jira idle 7d → wait
+  - #36244 [pending] ActionQueue.clear() broken · EXC-36533 (data.jira@c3.ai —
+  bot) · ZD idle 37d · 169d silent → effectively unassigned, push EXC PM
+  - #36939 [open] High CPU on QE LNG · OP-63470 (ops-triage) · Jira idle 0d ·
+  Teams "is this resolved?" → check whether Ops resolved it; if so, ask customer
+   to confirm
+  - #37030 [open] F-04 TX8 risk score not calculating · DOWREL-3464 (Oliver Nie)
+   · Jira idle 0d → fresh, no action
+  - #29311 [open] Delete SME Comments · DSE-1963 (To Do, Suman Saurabh) · ZD
+  idle 34d → ancient — consider closing or pinging Suman
+
+  BH no-Jira cluster (10) — Jira-triage backlog
+
+  #37016, #37017, #37018, #37019, #37020, #37021, #37023, #37024, #37025, #37026
+   — all Alerts / Savings / POL defects, 5d ZD idle, 7d customer silent.
+
+  → Batch-file Jiras (likely SO-* / IO-* depending on subpage). Then
+  bulk-respond to BH that they're tracked. This is the single biggest backlog
+  item on your queue right now.
+
+  Unflagged Normal
+
+  - #37046 [open] BH — High Disk Space alert pre-prod (1d) → triage
+  - #37051 [open] BH — GenAI enhancement (1d) → triage / route to product
+
+  ---
+  Low (1, flagged)
+
+  - #36388 [open] Sort missing for Supplier ID/Name · IO-10078 unassigned · 131d
+   silent → roll into the IO batch escalation
+
+  ---
+  Patterns
+
+  1. 10 BH no-Jira tickets (#37016-#37026) are the biggest backlog item —
+  bulk-triage and file Jiras in one sitting.
+  2. 10 unassigned IO- Jiras* (4 High, 5 Normal, 1 Low) — same structural
+  problem as last brief, no movement. Single batch escalation to IO PM
+  leadership.
+  3. 4 Shell tickets all on Ravi Khadka, all SHEL-* aging 12-26d on Jira.
+  Pattern: SHEL backlog isn't moving. Single escalation to Shell engineering
+  lead.
+  4. #35694 close note is still the easiest win — Jira closed 12 weeks ago.
+  5. #37007 customer_waiting:8d is a fresh signal — you've drifted slightly on
+  response SLA there.
+
+⏺ User answered Claude's questions:
+  ⎿  · Where do you want to dig in? → Stop
+
+⏺ Stopping here.
+
+✻ Brewed for 1m 27s
+
+※ recap: You're triaging your Zendesk queue (47 open, 45 flagged) and just finished the full per-priority walkthrough. Next action: pick one of #35694 close note, #37007 reply, #37016-#37026 BH cluster triage, or the IO PM batch escalation.
+
+❯ /zd-status-full                                                               
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data fresh (triage.md generated today 12:26).
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Snapshot
+
+  - 53 open · 44 flagged (triage.md 2026-06-25 11:26 UTC)
+  - 0 closure-ready · 2 awaiting-ack (#35694, #36869) · 0 customer_waiting · 10
+  unassigned_jira · ~25 stale · 3 resolution_lang
+  - 6 new since 06-24: #37058, #37059, #37072, #37073, #37074, #37075 (all
+  Normal, 0-1d idle)
+  - Movement: #36869 → Resolved (now awaiting ack), #36984 → Jira filed 
+  (CONED-1277), #37007 → Jira filed (BHIOAPPDEV-2437)
+
+  Closure-ready (0)
+
+  None.
+
+  Awaiting customer ack (2)
+
+  - #35694 [normal/open] BH — Raw Actual Lead Time metric missing
+    - EXC-35590 Closed (Qiang Yao) · ZD idle 30d · 12+ weeks since Jira closed
+    - Follow up now — send the close note.
+  - #36869 [high/pending] ConEd — MlOperationsJob version conflict
+    - EXC-37204 Resolved (Dennis Wang) · ZD idle 2d · 14d since Sho last spoke
+    - Wait — only 2 days since your update; give it through end of week.
+
+  ---
+  High (15, 14 flagged)
+
+  Unassigned Jiras (4 of 4 High IO-* defects)
+
+  All four had Jira activity 1d ago (good signal — IO PMs may be touching them),
+   but none have an owner.
+  - #35886 Not persisting prev-day values · IO-9392 · 253d silent
+  - #36124 Missing Arithmetic/Weighted Avg · IO-10107 · 197d silent
+  - #36605 Generated-On date format inconsistent · IO-10146 · 73d silent
+  - #36998 App throws 500 on sort+nav · IO-10338 · 10d silent (newer)
+
+  → Push IO PM lead in one batch — Jiras are getting touched but no assignment.
+
+  CONED-1277 — new but unassigned
+
+  - #36984 SSO users can't see type docs · CONED-1277 To Do, unassigned · 9d
+  silent
+  → Jira is filed (good — that closes last week's gap). Ping ConEd team lead for
+   an owner.
+
+  IO assigned — in motion, no action
+
+  - #36274 Projected Inventory inconsistent axis · IO-9896 In Progress (Saloni)
+  · Jira idle 3d
+  - #36275 Recommendation Volatility chart · IO-9897 Open (Da Wang) · Jira idle
+  3d
+
+  SO assigned (Hadas Levi)
+
+  - #36597 Total/local cost values switched · SO-10218 · Jira idle 2d → moving,
+  no action
+
+  ConEd
+
+  - #36764 [hold] GenAI Amended Questions · CONED-1196 In Progress (Siyal) ·
+  Jira idle 15d → waiting on 8.9 upgrade; light nudge OK
+  - #36806 [open] CVO Map Legends Illegible · CONED-1172 In Review – PR (Suliz)
+  · Jira idle 8d → wait for PR merge
+  - #36802 [open] AI Studio long-running · PLAT-149090 Open (Vedant) — was
+  Pending yesterday, reopened · Jira idle 0d → Vedant acted; ping customer 
+  (Andrew) to confirm "not fully resolved yet" status
+  - #36604 [hold] AMI Freeform Filter · CONED-1168 In Review – QA (you) · Jira
+  idle 2d → post ConEd a status update — 34d ZD silent is bad regardless of Jira
+   movement
+
+  Other
+
+  - #36964 [open] Icenter dashboard 15d gap · no Jira · 13d silent → file a Jira
+   (longest no-Jira High in your queue)
+  - #36919 [open] Bank name shows company name · DE-489 In Review (you) ·
+  unflagged — your own Jira moved, customer recent → keep moving
+
+  ---
+  Normal (37, 29 flagged)
+
+  Hadas Levi SO batch — all moving (Jira idle 2d)
+
+  - #36527 Sort on Rule Status · SO-10160 · 90d silent
+  - #36596 Euro txns show $ · SO-10219 · 76d silent
+  - #36616 Loading indicator stuck · SO-10220 · 72d silent
+
+  → No action; Hadas's queue is active.
+
+  Unassigned IO — Normal tier
+
+  - #36288 Active Tab incorrect · IO-9941 · 154d silent
+  - #36289 Filter Panel Config Load Fails · IO-9997 · 146d silent
+  - #36347 App intermittently fails on nav · IO-10062 · 48d silent
+  - #36523 Δ Max Value/Quantity inverted · IO-10130 · 35d silent
+
+  → Roll into the High-tier IO batch escalation.
+
+  Shell — all 4 still on Ravi Khadka
+
+  - #36768 [pending] March alerts open in CE · SHEL-5823 · Jira idle 16d
+  - #36902 [pending] Norco flatline · SHEL-5829 · Jira idle 27d ← longest stale
+  Shell
+  - #36917 [pending] -129% Top 10 contributors · SHEL-5830 · Jira idle 24d
+  - #36953 [pending] Mars ZAN-701 back-dated · SHEL-5835 · Jira idle 13d
+
+  → One escalation note to Shell engineering lead covers all four. SHEL backlog
+  hasn't moved since the 06-22 brief.
+
+  #37007 — now has a Jira but unassigned
+
+  - #37007 History Recommendations Tab · BHIOAPPDEV-2437 To Do, unassigned · 9d
+  silent
+  → Good — you got a Jira filed. Now needs an owner; bundle with the IO batch
+  nudge.
+
+  EXC / Platform
+
+  - #36533 c3CSV nested fields · EXC-37009 (Jeff Fischer) · Jira idle 1d →
+  moving now, no action
+  - #36826 [open] CVREL Model configure failing · EXC-37219 (Jeff Fischer) ·
+  Jira idle 8d → Liron-side update needed? You commented 6/17; customer hasn't
+  responded
+  - #36244 [pending] ActionQueue.clear() broken · EXC-36533 (bot mailbox) · 170d
+   silent · ZD idle 38d → still functionally unowned — push EXC PM
+
+  Other assigned
+
+  - #36939 [open] High CPU on QE LNG · OP-63470 (ops-triage) · Jira idle 1d ·
+  Teams "is this resolved?" → check Ops status; if resolved, ask BH customer to 
+  confirm
+  - #37030 [open] F-04 TX8 risk score · DOWREL-3464 (Oliver Nie) · Jira idle 1d
+  · 8d silent → light customer-silent nudge
+  - #29311 [open] Delete SME Comments · DSE-1963 (Suman Saurabh) · ZD idle 35d →
+   ancient; consider pinging Suman or closing
+
+  BH no-Jira cluster — now 14 (was 10)
+
+  #37016–#37026 (the original 10) plus 4 new this week:
+  - #37058 [pending] Savings Alerts Metric Tile · 0d
+  - #37072 [open] Reject New Lowest Price doesn't restore savings · 0d
+  - #37073 [open] Item Savings Opportunity → 0 on Alert · 0d
+  - #37074 [open] Reject + reactivate doesn't populate Actioned On · 0d
+
+  → The BH Alerts/Savings/POL backlog is growing, not shrinking. Bulk-triage and
+   file Jiras as a single batch — likely all SO-*.
+
+  Other unflagged
+
+  - #37046 Pre-prod disk alert · OP-63674 (ops-triage) · 1d → fresh
+  - #37051 GenAI usability enhancement · 1d → triage/route to product
+  - #37059 [pending] CV-REL sensor correlation jobs failing · 1d → triage
+  - #37075 CVREL cleanup of divested alerts · 0d → triage
+
+  ---
+  Low (1, flagged)
+
+  - #36388 Sort missing for Supplier ID/Name · IO-10078 unassigned · 132d silent
+   → roll into IO batch
+
+  ---
+  Patterns
+
+  1. BH no-Jira cluster grew from 10 → 14 in 24 hours. Single biggest backlog
+  item; bulk-Jira this batch today.
+  2. 10 unassigned Jiras — IO-* still the bulk (8), plus CONED-1277 (#36984) and
+   BHIOAPPDEV-2437 (#37007) joined as newly-filed-but-unassigned. Worth bundling
+   all three Jira projects into a "needs owner" escalation rather than just IO.
+  3. Shell SHEL- on Ravi Khadka* — still 4 tickets, all Jira-idle 13-27d. No
+  movement since 06-22.
+  4. 2 awaiting_customer_ack now (was 1) — #36869 just resolved by Dennis Wang.
+  Easy win #35694 close note still pending since 12+ weeks.
+  5. Two customer-confirm pings overdue: #36802 (Vedant reopened after Teams
+  "not fully resolved"), #36939 (Ops "is this resolved?"). Both need a
+  customer-facing question.
+  6. #36919 dropped its silent flag — first ticket to improve this week.
+
+⏺ User answered Claude's questions:
+  ⎿  · Where do you want to dig in? → stop
+
+⏺ Stopping here.
+
+✻ Brewed for 1m 17s
+
+❯ /zd-status-full                                                               
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data fresh (triage.md generated today 11:02).
+  Read 1 file (ctrl+o to expand)
+
+⏺ Snapshot
+
+  - 54 open · 48 flagged (triage.md 2026-06-26 10:02 UTC)
+  - 0 closure-ready · 3 awaiting-ack (#35694, #36869, #37046) · 0
+  customer_waiting · 23 unassigned_jira · 4 resolution_lang
+  - 1 new since 06-25: #37076 (BH defect, no Jira)
+  - Big movement: 13 BH no-Jira tickets now have Jiras — the BHSO-2203 through
+  BHSO-2215 + BHIOAPPDEV-2437. All unassigned, but at least tracked.
+
+  Closure-ready (0)
+
+  None.
+
+  Awaiting customer ack (3)
+
+  - #35694 [normal/open] BH — Raw Actual Lead Time missing
+    - EXC-35590 Closed (Qiang Yao) · ZD idle 31d · Jira closed 12+ weeks
+    - Follow up now — send the close note. Same as 06-25, still pending.
+  - #36869 [high/pending] ConEd — MlOperationsJob version conflict
+    - EXC-37204 Resolved (Dennis Wang) · ZD idle 1d · Teams confirms fix in
+  8.9.15
+    - Wait — only 1 day since resolution.
+  - #37046 [normal/open] BH — Pre-Prod disk space alert
+    - OP-63674 Closed (ops-triage) · ZD idle 2d
+    - Wait — fresh close.
+
+  ---
+  High (15, 14 flagged)
+
+  Unassigned Jiras — push owners
+
+  - #35886 Not persisting prev-day values · IO-9392 · 254d silent
+  - #36124 Missing Arithmetic/Weighted Avg · IO-10107 · 198d silent
+  - #36605 Generated-On date format · IO-10146 · 74d silent
+  - #36998 App throws 500 on sort+nav · IO-10338 To Do · 11d silent
+  - #36984 SSO users can't see type docs · CONED-1277 To Do · 10d silent (ConEd,
+   not IO)
+
+  → Batch escalation: 4 IO + 1 ConEd. Bundle them.
+
+  IO assigned — moving
+
+  - #36274 Projected Inventory axis · IO-9896 In Progress (Saloni) · Jira idle
+  4d
+  - #36275 Recommendation Volatility chart · IO-9897 Open (Da Wang) · Jira idle
+  4d
+
+  SO assigned (Hadas Levi)
+
+  - #36597 Cost values switched · SO-10218 · Jira idle 3d → moving
+
+  ConEd
+
+  - #36764 [hold] GenAI Amended Questions · CONED-1196 In Progress (Siyal) ·
+  Jira idle 16d · resolution_lang:fixed in 8.9 → wait for upgrade
+  - #36806 [open] CVO Map Legends · CONED-1172 In Review – PR (Suliz) · Jira
+  idle 9d → wait for PR merge
+  - #36802 [open] AI Studio long-running · PLAT-149090 In Progress (Mohini Bhave
+   — handed off from Vedant) · Jira idle 0d · Teams "not fully resolved yet" →
+  ping Andrew to confirm current state; mention Mohini is now driving
+  - #36604 [hold] AMI Freeform Filter · CONED-1168 In Review – QA (you) · ZD
+  idle 35d · Jira idle 3d → post ConEd a status update — 35d ZD silence is bad
+
+  Other
+
+  - #36964 [open] Icenter dashboard 15d gap · no Jira filed · 14d silent → file 
+  a Jira — longest no-Jira High in queue, age growing
+  - #36919 [pending] Bank name shows company name · DE-489 In Review (you) ·
+  unflagged, moving
+
+  ---
+  Normal (38, 33 flagged)
+
+  Hadas Levi SO batch — moving
+
+  - #36527 Sort on Rule Status · SO-10160 · Jira idle 3d
+  - #36596 Euro txns show $ · SO-10219 · Jira idle 3d
+  - #36616 Loading indicator stuck · SO-10220 · Jira idle 3d
+
+  → No action.
+
+  IO unassigned (Normal tier)
+
+  - #36288 Active Tab incorrect · IO-9941 · 155d silent
+  - #36289 Filter Panel Config Load · IO-9997 · 147d silent
+  - #36347 App intermittently fails · IO-10062 · 49d silent
+  - #36523 Δ Max Value/Quantity inverted · IO-10130 · 36d silent
+
+  → Roll into the IO batch escalation.
+
+  Shell — Ravi Khadka, 4 tickets, no movement
+
+  - #36768 [pending] March alerts open in CE · SHEL-5823 · Jira idle 17d
+  - #36902 [pending] Norco flatline · SHEL-5829 · Jira idle 28d ← longest
+  - #36917 [pending] -129% Top 10 contributors · SHEL-5830 · Jira idle 25d
+  - #36953 [pending] Mars ZAN-701 back-dated · SHEL-5835 · Jira idle 14d
+
+  → Single escalation to Shell engineering lead. Backlog unchanged for 4 days.
+
+  NEW: BHSO- unassigned cluster (10)* — the no-Jira batch from yesterday
+
+  - #37016 Item Details POL fields · BHSO-2203
+  - #37017 Alert Savings populate values · BHSO-2204
+  - #37018 Items Purchase Requisition fields empty · BHSO-2205
+  - #37019 Savings Alerts buyer name empty · BHSO-2206
+  - #37020 Round Estimated Savings to 2 decimals · BHSO-2207
+  - #37021 Export accepted alerts Assignee blank · BHSO-2208
+  - #37023 Export grid -1 values · BHSO-2209
+  - #37024 Rules Creation "All" option · BHSO-2210
+  - #37025 Edit Approved/Reject populate values · BHSO-2211
+  - #37026 Closed POL action · BHSO-2212
+
+  Plus the 3 new ones filed today:
+  - #37072 Reject New Lowest Price · BHSO-2213
+  - #37073 Item Savings → 0 on Alert · BHSO-2214
+  - #37074 Reject + reactivate Actioned On · BHSO-2215
+
+  → Single batch nudge to BHSO PM — all 13 To Do, unassigned, customer silent
+  ~9d. Could be assigned in one sweep.
+
+  Other unassigned
+
+  - #37007 History Recommendations Tab · BHIOAPPDEV-2437 To Do · 10d silent →
+  bundle with IO batch
+
+  EXC / Platform
+
+  - #36533 c3CSV nested fields · EXC-37009 (Jeff Fischer) · Jira idle 2d →
+  moving
+  - #36826 [open] CVREL Model configure failing · EXC-37219 (Jeff Fischer) ·
+  Jira idle 9d → light Jeff nudge
+  - #36244 [pending] ActionQueue.clear() · EXC-36533 (bot mailbox) · 171d silent
+   · ZD idle 39d → still effectively unowned
+
+  Other assigned
+
+  - #36939 [open] High CPU on QE LNG · OP-63470 Pending (ops-triage) · Jira idle
+   1d · Teams "is this resolved?" → ask customer to confirm (Ops moved it to
+  Pending)
+  - #37030 [open] F-04 TX8 risk score · DOWREL-3464 (Oliver Nie) · Jira idle 2d
+  · 9d silent → light customer-silent nudge
+  - #29311 [open] Delete SME Comments · DSE-1963 (Suman) · 36d ZD idle →
+  ancient, prune or ping
+
+  Unflagged Normal — triage queue
+
+  - #37051 GenAI usability enhancement (2d) → route to product
+  - #37058 Savings Alerts Metric Tile · BHSO-2216 In Review (Saloni K.) →
+  already moving, great
+  - #37059 [pending] CV-REL sensor correlation jobs (2d) → triage / file Jira
+  - #37075 CVREL cleanup of divested alerts (1d) → triage
+  - #37076 Unable to Update Sourcing Rules (1d) → triage / likely new BHSO
+
+  ---
+  Low (1, flagged)
+
+  - #36388 Sort missing for Supplier ID/Name · IO-10078 unassigned · 133d silent
+   → roll into IO batch
+
+  ---
+  Patterns
+
+  1. The BH no-Jira cluster cleared — all 10 from yesterday + 3 new now have
+  BHSO-* Jiras. Good. But all 13 are unassigned. The problem moved from "no
+  Jira" to "no owner" — one nudge to BHSO PM should resolve.
+  2. Unassigned Jira count is now ~23 (up from ~10 earlier in the week). The
+  growth is real but expected — the BHSO cluster just landed. Three project
+  leads to ping: IO PM (8 tickets), BHSO PM (13), ConEd (CONED-1277). Each is a
+  single batch ask.
+  3. Shell SHEL- on Ravi Khadka* — 4 tickets, still no movement. SHEL-5829 now
+  at 28d Jira idle. Worth escalating this week.
+  4. #35694 close note still pending — third brief in a row. Easiest win.
+  5. #36802 PLAT handoff — Vedant → Mohini Bhave. Good signal but customer
+  doesn't know; needs a status update.
+  6. #36919 went unflagged — your DE-489 keeps moving. Second improving ticket
+  this week.
+
+⏺ User declined to answer questions
+  ⎿  · Where do you want to dig in? (Draft BHSO PM batch nudge (13 tickets) / 
+     Draft #35694 close note / Draft IO PM batch escalation (8 tickets) / Draft 
+     Shell escalation (4 tickets on Ravi))
+
+⏺ What would you like to clarify about the next-step options? Happy to reshape
+  them — for example I could focus on a specific customer, priority tier, or
+  flag bucket if that's more useful.
+
+✻ Cogitated for 1m 16s
+
+❯ For ticket 35694, there are two Jiras, you should see it in the Zendesk       
+  ticket. https://c3energy.atlassian.net/browse/PLAT-135194-> Closed,           
+  https://c3energy.atlassian.net/browse/IO-9131 -> Open. You should check them  
+  and sine one jira ticket is open don't suggest to close the Zendesk ticket    
+  and follow up on the open Jira ticket.                                        
+
+⏺ Good catch — let me check the actual ticket data and both Jiras.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ You're right — I missed that. The Zendesk custom field is literally
+  "EXC-35590, IO-9131" (comma-separated), but zd_enrich.py only fetched
+  EXC-35590. There's no data/jira/IO-9131.json on disk, so the digest only saw
+  the closed one and flagged the ticket awaiting_customer_ack.
+
+  Two things going on:
+
+  1. For #35694 specifically: Removing my close-note recommendation. With
+  IO-9131 still Open, the follow-up should be on that Jira (status check + push
+  owner), not closing the ZD.
+  2. There's a real bug in zd_enrich.py — it doesn't split on , so tickets with
+  multiple Jiras only get the first one enriched, which makes zd_digest.py flag
+  them wrong (false awaiting_customer_ack, missed unassigned_jira, etc.). Worth
+  fixing.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Confirmed the bug at zd_enrich.py:96-107 — find_jira_key() returns only the
+  first match. It even splits on comma but exits at the first hit (line 106
+  return part). That makes zd_digest.py see only one Jira per ticket.
+
+  Note on the keys: the Zendesk custom field has "EXC-35590, IO-9131" (no
+  PLAT-135194 in that field). You may be thinking of EXC-35590 as the closed one
+   — same effect either way: one Jira closed, one open.
+
+  Saving this as a behavioral rule so I don't keep recommending closure on this
+  ticket.
+
+  Recalled 1 memory, wrote 2 memories (ctrl+o to expand)
+
+⏺ Updated recommendation for #35694
+
+  ┌───────────────────┬─────────────────────────────────────────────────────┐
+  │        Was        │                         Now                         │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ Send the close    │ Don't close. EXC-35590 is closed but IO-9131 is     │
+  │ note (12+ weeks   │ still Open. Push for status / owner on IO-9131 and  │
+  │ awaiting ack)     │ update BH with a "fix landed in EXC-35590, IO-9131  │
+  │                   │ still open" status note.                            │
+  └───────────────────┴─────────────────────────────────────────────────────┘
+
+  Fix worth making
+
+  zd_enrich.py:96-107 returns only the first Jira key. Two changes would clear
+  this class of error:
+
+  1. find_jira_key() → find_jira_keys() returning a list of all matches in the
+  field.
+  2. zd_digest.py should only fire awaiting_customer_ack / closure_ready when
+  every linked Jira is in a closed/resolved state, not just the first one. Same
+  idea for unassigned_jira (fire if any is unassigned).
+
+  Want me to write that change up as a small PR-ready diff, or stay in triage
+  mode?
+
+✻ Cogitated for 1m 13s
+
+❯ Yes, please update the code. After that Can you please show me the tickets I  
+  need to triage?                                                               
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ Plan in 2 lines:
+  1. zd_enrich.py — find_jira_key() → find_jira_keys() returning all keys; fetch
+   each.
+  2. zd_digest.py — same rename; aggregate state across linked Jiras.
+  closure_ready/awaiting_customer_ack require all Jiras resolved;
+  unassigned_jira fires if any is unassigned (flag lists which); stale uses the
+  most recent Jira update (active sibling cancels stale).
+
+⏺ Update(zd_enrich.py)
+  ⎿  Added 10 lines, removed 7 lines
+       93          return resp.json()
+       94  
+       95  
+       96 -def find_jira_key(ticket: dict[str, Any]) -> str | None:      
+       97 -    """Return the first valid Jira key found in custom field 2
+          -1128838, or None."""                                          
+       96 +def find_jira_keys(ticket: dict[str, Any]) -> list[str]:      
+       97 +    """Return all valid Jira keys in custom field 21128838 (or
+          +der preserved, deduped)."""                                   
+       98      for cf in ticket.get("custom_fields") or []:
+       99          if cf.get("id") != JIRA_CUSTOM_FIELD_ID:
+      100              continue
+      101          value = cf.get("value")
+      102          if not isinstance(value, str):
+      103 -            return None                                       
+      103 +            return []                                         
+      104 +        seen: set[str] = set()                                
+      105 +        keys: list[str] = []                                  
+      106          for part in re.split(r"[,\s]+", value.strip()):
+      105 -            if JIRA_KEY_RE.match(part):                       
+      106 -                return part                                   
+      107 -        return None                                           
+      108 -    return None                                               
+      107 +            if JIRA_KEY_RE.match(part) and part not in seen:  
+      108 +                seen.add(part)                                
+      109 +                keys.append(part)                             
+      110 +        return keys                                           
+      111 +    return []                                                 
+      112  
+      113  
+      114  def fetch_issue(session: requests.Session, key: str) -> dict[s
+           tr, Any]:
+
+⏺ Update(zd_enrich.py)
+  ⎿  Added 2 lines, removed 2 lines
+      161      print(f"Loaded {len(tickets)} ticket(s) from {TICKETS_JSON
+           .relative_to(REPO_ROOT)}")
+      162  
+      163      # Group Zendesk ticket IDs by linked Jira key so we only f
+           etch each issue once.
+      164 +    # A single ticket can list multiple keys (comma-separated 
+          +in the custom field).                                         
+      165      key_to_tids: dict[str, list[int]] = {}
+      166      for blob in tickets:
+      167          ticket = blob.get("ticket") or {}
+      167 -        key = find_jira_key(ticket)                           
+      168 -        if key:                                               
+      168 +        for key in find_jira_keys(ticket):                    
+      169              key_to_tids.setdefault(key, []).append(ticket.get(
+           "id"))
+      170  
+      171      tickets_with_jira = sum(len(v) for v in key_to_tids.values
+           ())
+
+⏺ Now zd_digest.py.
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 10 lines, removed 5 lines
+      125      return max(eu, key=lambda c: c.get("created_at") or "")
+      126  
+      127  
+      128 -def find_jira_key(ticket: dict) -> str | None:                
+      128 +def find_jira_keys(ticket: dict) -> list[str]:                
+      129 +    """Return all valid Jira keys in custom field 21128838 (or
+          +der preserved, deduped)."""                                   
+      130      for cf in ticket.get("custom_fields") or []:
+      131          if cf.get("id") == JIRA_CF_ID:
+      132              v = cf.get("value")
+      133              if isinstance(v, str):
+      133 -                m = JIRA_KEY_RE.search(v)                     
+      134 -                if m:                                         
+      135 -                    return m.group()                          
+      136 -    return None                                               
+      134 +                seen: set[str] = set()                        
+      135 +                keys: list[str] = []                          
+      136 +                for m in JIRA_KEY_RE.findall(v):              
+      137 +                    if m not in seen:                         
+      138 +                        seen.add(m)                           
+      139 +                        keys.append(m)                        
+      140 +                return keys                                   
+      141 +    return []                                                 
+      142  
+      143  
+      144  def teams_resolution_hit(threads: list[dict]) -> tuple[str, st
+           r] | None:
+
+⏺ Now the core compute_rows change — aggregate across all linked Jiras.
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 36 lines, removed 8 lines
+      194          zd_updated = parse_dt(ticket.get("updated_at"))
+      195          days_zd = days_since(zd_updated, now)
+      196  
+      197 -        jira_key = find_jira_key(ticket)                      
+      198 -        jira_blob = jira_by_key.get(jira_key) if jira_key else
+          - None                                                         
+      199 -        jira_fields = (jira_blob or {}).get("fields") or {}   
+      200 -        jira_status = ((jira_fields.get("status") or {}).get("
+          -name")) if jira_fields else None                              
+      201 -        jira_assignee = ((jira_fields.get("assignee") or {}).g
+          -et("displayName")) if jira_fields else None                   
+      202 -        jira_priority = ((jira_fields.get("priority") or {}).g
+          -et("name")) if jira_fields else None                          
+      203 -        jira_updated = parse_dt(jira_fields.get("updated"))   
+      204 -        days_jira = days_since(jira_updated, now)             
+      197 +        jira_keys = find_jira_keys(ticket)                    
+      198 +        # Per-Jira snapshot. Skip keys we don't have on disk (
+          +404s, etc.).                                                  
+      199 +        jiras: list[dict] = []                                
+      200 +        for key in jira_keys:                                 
+      201 +            blob = jira_by_key.get(key)                       
+      202 +            if blob is None:                                  
+      203 +                continue                                      
+      204 +            f = blob.get("fields") or {}                      
+      205 +            jiras.append({                                    
+      206 +                "key": key,                                   
+      207 +                "status": (f.get("status") or {}).get("name"),
+      208 +                "assignee": (f.get("assignee") or {}).get("dis
+          +playName"),                                                   
+      209 +                "priority": (f.get("priority") or {}).get("nam
+          +e"),                                                          
+      210 +                "updated": parse_dt(f.get("updated")),        
+      211 +            })                                                
+      212  
+      213 +        # Aggregates for flag logic. `all_resolved` requires a
+          +t least one Jira                                              
+      214 +        # present and every present Jira to be in the resolved
+          + set.                                                         
+      215 +        all_resolved = bool(jiras) and all(                   
+      216 +            j["status"] in JIRA_RESOLVED_STATUSES for j in jir
+          +as                                                            
+      217 +        )                                                     
+      218 +        unassigned_keys = [j["key"] for j in jiras if not j["a
+          +ssignee"]]                                                    
+      219 +        # Most-recent activity across linked Jiras — a moving 
+          +sibling cancels stale.                                        
+      220 +        max_jira_updated = max(                               
+      221 +            (j["updated"] for j in jiras if j["updated"]), def
+          +ault=None                                                     
+      222 +        )                                                     
+      223 +        days_jira = days_since(max_jira_updated, now)         
+      224 +                                                              
+      225 +        # Back-compat single-Jira display fields. When multipl
+          +e keys are linked                                             
+      226 +        # the renderer uses the `jiras` list directly; these p
+          +oint at the first                                             
+      227 +        # known Jira for sections that show a single line.    
+      228 +        first_jira = jiras[0] if jiras else None              
+      229 +        jira_key = first_jira["key"] if first_jira else None  
+      230 +        jira_status = first_jira["status"] if first_jira else 
+          +None                                                          
+      231 +        jira_assignee = first_jira["assignee"] if first_jira e
+          +lse None                                                      
+      232 +        jira_priority = first_jira["priority"] if first_jira e
+          +lse None                                                      
+      233 +                                                              
+      234          threads = teams_by_tid.get(tid, [])
+      235  
+      236          flags: list[tuple[str, str]] = []
+
+⏺ Now update the flag logic to use these aggregates.
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 7 lines, removed 3 lines
+      240          days_last = days_since(last_dt, now)
+      241          last_role = user_role((last_c or {}).get("author_id"),
+            blob.get("users") or [])
+      242  
+      243 -        if jira_status in JIRA_RESOLVED_STATUSES:             
+      243 +        # Closure / ack flags fire only when EVERY linked Jira
+          + is resolved.                                                 
+      244 +        # If even one sibling is still open (e.g. EXC closed b
+          +ut IO still open),                                            
+      245 +        # do not suggest closing the ZD — push on the open Jir
+          +a instead.                                                    
+      246 +        if all_resolved:                                      
+      247 +            statuses = ",".join(sorted({j["status"] for j in j
+          +iras}))                                                       
+      248              if last_role == "end-user":
+      245 -                flags.append(("closure_ready", jira_status))  
+      249 +                flags.append(("closure_ready", statuses))     
+      250              else:
+      247 -                flags.append(("awaiting_customer_ack", jira_st
+          -atus))                                                        
+      251 +                flags.append(("awaiting_customer_ack", statuse
+          +s))                                                           
+      252  
+      253          cw_thresh = thresholds.get("customer_waiting")
+      254          if (
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 3 lines, removed 3 lines
+      279              if days_eu is not None and days_eu >= cs_thresh:
+      280                  flags.append(("customer_silent", f"{days_eu:.0
+           f}d"))
+      281  
+      282 -        if jira_blob is not None and not jira_assignee:       
+      283 -            flags.append(("unassigned_jira", jira_key or "")) 
+      282 +        if unassigned_keys:                                   
+      283 +            flags.append(("unassigned_jira", ",".join(unassign
+          +ed_keys)))                                                    
+      284  
+      285          stale_thresh = thresholds.get("stale")
+      286          if stale_thresh is not None:
+      287              zd_stale = (days_zd or 0) >= stale_thresh
+      288 -            jira_stale = jira_blob is not None and (days_jira 
+          -or 0) >= stale_thresh                                         
+      288 +            jira_stale = bool(jiras) and (days_jira or 0) >= s
+          +tale_thresh                                                   
+      289              if zd_stale or jira_stale:
+      290                  bits = []
+      291                  if zd_stale:
+
+⏺ Now update the row dict and the renderer to surface multiple Jiras.
+⏺ Update(zd_digest.py)
+  ⎿  Added 1 line
+      308              "jira_status": jira_status,
+      309              "jira_assignee": jira_assignee,
+      310              "jira_priority": jira_priority,
+      311 +            "jiras": jiras,                                   
+      312              "days_zd": days_zd,
+      313              "days_jira": days_jira,
+      314              "flags": flags,
+
+⏺ Now the renderer — show all linked Jiras compactly when multiple are present.
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 5 lines, removed 5 lines
+      338          out.append("")
+      339      else:
+      340          for r in ready_rows:
+      341 -            jstatus = next((f[1] for f in r["flags"] if f[0] =
+          -= "closure_ready"), "?")                                      
+      341              out.append(
+      342                  f"- **#{r['tid']}** [{r['priority']}/{r['statu
+           s']}] — {r['subject']}"
+      343              )
+      345 -            out.append(                                       
+      346 -                f"    - Jira `{r['jira_key']}` → **{jstatus}**
+          - "                                                            
+      347 -                f"({r['jira_assignee'] or 'unassigned'})"     
+      348 -            )                                                 
+      344 +            jira_bits = [                                     
+      345 +                f"`{j['key']}` → **{j['status']}** ({j['assign
+          +ee'] or 'unassigned'})"                                       
+      346 +                for j in r["jiras"]                           
+      347 +            ]                                                 
+      348 +            out.append(f"    - Jira {', '.join(jira_bits)}")  
+      349          out.append("")
+      350  
+      351      # Awaiting customer ack — we replied; follow up if no resp
+           onse.
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 5 lines, removed 3 lines
+      359          out.append("")
+      360      else:
+      361          for r in ack_rows:
+      362 -            jstatus = next((f[1] for f in r["flags"] if f[0] =
+          -= "awaiting_customer_ack"), "?")                              
+      362              out.append(
+      363                  f"- **#{r['tid']}** [{r['priority']}/{r['statu
+           s']}] — {r['subject']}"
+      364              )
+      365 +            jira_bits = [                                     
+      366 +                f"`{j['key']}` → **{j['status']}** ({j['assign
+          +ee'] or 'unassigned'})"                                       
+      367 +                for j in r["jiras"]                           
+      368 +            ]                                                 
+      369              out.append(
+      367 -                f"    - Jira `{r['jira_key']}` → **{jstatus}**
+          - "                                                            
+      368 -                f"({r['jira_assignee'] or 'unassigned'}) · ZD 
+          -idle {r['days_zd']:.0f}d"                                     
+      370 +                f"    - Jira {', '.join(jira_bits)} · ZD idle 
+          +{r['days_zd']:.0f}d"                                          
+      371              )
+      372          out.append("")
+      373  
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 6 lines, removed 5 lines
+      389              ) or "_(no flags)_"
+      390              out.append(f"- **#{r['tid']}** [{r['status']}] — {
+           r['subject']}")
+      391              extras = []
+      392 -            if r["jira_key"]:                                 
+      393 -                extras.append(                                
+      394 -                    f"Jira `{r['jira_key']}` ({r['jira_status'
+          -]}, "                                                         
+      395 -                    f"{r['jira_assignee'] or 'unassigned'})"  
+      396 -                )                                             
+      392 +            if r["jiras"]:                                    
+      393 +                jira_bits = [                                 
+      394 +                    f"`{j['key']}` ({j['status']}, {j['assigne
+          +e'] or 'unassigned'})"                                        
+      395 +                    for j in r["jiras"]                       
+      396 +                ]                                             
+      397 +                extras.append("Jira " + ", ".join(jira_bits)) 
+      398              if r["days_zd"] is not None:
+      399                  extras.append(f"ZD idle {r['days_zd']:.0f}d")
+      400              if r["days_jira"] is not None:
+
+⏺ Let me quickly sanity-check both files compile and re-read the digest changes
+  for any oversight.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Bug — I shadowed the outer blob (ticket blob) with the per-Jira blob inside
+  the loop. Fixing.
+
+⏺ Update(zd_digest.py)
+  ⎿  Added 3 lines, removed 3 lines
+      198          # Per-Jira snapshot. Skip keys we don't have on disk (
+           404s, etc.).
+      199          jiras: list[dict] = []
+      200          for key in jira_keys:
+      201 -            blob = jira_by_key.get(key)                       
+      202 -            if blob is None:                                  
+      201 +            jblob = jira_by_key.get(key)                      
+      202 +            if jblob is None:                                 
+      203                  continue
+      204 -            f = blob.get("fields") or {}                      
+      204 +            f = jblob.get("fields") or {}                     
+      205              jiras.append({
+      206                  "key": key,
+      207                  "status": (f.get("status") or {}).get("name"),
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Changes done. Summary:
+
+  File: zd_enrich.py
+  Change: find_jira_key() → find_jira_keys() returns list; main loop fetches
+    every linked Jira.
+  ────────────────────────────────────────
+  File: zd_digest.py
+  Change: Same rename; new jiras list per row;
+    closure_ready/awaiting_customer_ack require all linked Jiras resolved;
+    unassigned_jira fires if any Jira is unassigned (flag lists which); stale
+    uses most-recent activity across Jiras; renderer shows all linked Jiras
+    inline.
+
+  You'll need to refresh to see the effect (the existing data/jira/ only
+  contains EXC-35590 — IO-9131 isn't on disk yet):
+
+  cd /Users/lironstroh/github/ZDTickets
+  ./zd_refresh.sh
+
+  After that, #35694 should drop out of awaiting_customer_ack, and any other
+  multi-Jira tickets in your queue will get their full picture.
+
+  ---
+  Tickets you need to triage (unflagged / fresh from current triage.md)
+
+  These are the tickets you haven't acted on yet — fresh inbound that need a
+  first read:
+
+  #: #37051
+  Status: open
+  Priority: normal
+  Subject: Enhancement to improve the usability of the GenAI tool
+  Source: BH
+  Notes: ZD idle 2d, no Jira. Enhancement — route to product or politely close.
+  ────────────────────────────────────────
+  #: #37058
+  Status: open
+  Priority: normal
+  Subject: Issue with Savings Alerts Metric Tile
+  Source: BH
+  Notes: BHSO-2216 In Review (Saloni K.) — already assigned, just needs your
+    ack/triage note.
+  ────────────────────────────────────────
+  #: #37059
+  Status: pending
+  Priority: normal
+  Subject: [CV-REL] Sensor correlation jobs get failed in C3.AI
+  Source: Chevron (CV-REL)
+  Notes: ZD idle 2d, no Jira. Needs a Jira filed.
+  ────────────────────────────────────────
+  #: #37075
+  Status: open
+  Priority: normal
+  Subject: CVREL: Request for Cleanup of Divested Alerts in C3 Backend
+  Source: Chevron
+  Notes: ZD idle 1d, no Jira. Backend cleanup request — needs a Jira + scoping.
+  ────────────────────────────────────────
+  #: #37076
+  Status: open
+  Priority: normal
+  Subject: [Defect] Unable to Update (Accept or Reject) Sourcing Rules
+  Source: BH
+  Notes: ZD idle 1d, no Jira. Likely a new BHSO defect — file a Jira.
+
+  And one that's still flagged but isn't really progressing anywhere — worth a
+  triage decision:
+
+  ┌──────────────┬────────────────┬─────────────────────────────────────────┐
+  │      #       │     Status     │                  Notes                  │
+  ├──────────────┼────────────────┼─────────────────────────────────────────┤
+  │              │ Icenter        │ 14d customer silent, still no Jira      │
+  │ #36964       │ dashboard 15d  │ filed. Highest-priority untracked item. │
+  │ [high/open]  │ data gap (BH)  │  Either file a Jira today or ask BH for │
+  │              │                │  repro data so you can.                 │
+  └──────────────┴────────────────┴─────────────────────────────────────────┘
+
+  Want me to draft the BHSO PM batch nudge (covers #37058 + the 13 unassigned
+  BHSO-*) while you triage these five, or stay here?
+
+✻ Cooked for 2m 40s
+
+※ recap: You're triaging your Zendesk queue; I just patched zd_enrich.py and zd_digest.py to handle tickets with multiple linked Jiras and listed the 5 unflagged tickets needing first-read triage. Next: run ./zd_refresh.sh so the new logic produces a corrected triage.md.
+
+❯ /zd-status-full                                                               
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data fresh (triage.md generated today 10:58 — first run with the multi-Jira
+  fix).
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Snapshot
+
+  - 52 open · 45 flagged (triage.md 2026-06-29 09:58 UTC) — first refresh with
+  the multi-Jira fix
+  - 0 closure-ready · 2 awaiting-ack (#36869, #37046) · 0 customer_waiting · ~24
+   unassigned_jira · ~26 stale · 3 resolution_lang
+  - Fix verified: #35694 correctly dropped out of awaiting_customer_ack (now
+  shows both Jiras: EXC-35590 Closed + IO-9131 Open). Two more multi-Jira
+  tickets surfaced: #36604 (CONED-1168 + EXC-37008 Joao Fernandes), #36826
+  (EXC-37219 + SHEL-5827).
+  - BH BHSO-2203-2212 cluster (#37016-#37026) is gone from the queue — solved or
+   closed since 06-26. Replaced by 8 fresh ones (#37092-#37098, #37101) →
+  BHSO-2228-2235.
+
+  Closure-ready (0)
+
+  None.
+
+  Awaiting customer ack (2)
+
+  - #36869 [high/hold] ConEd — MlOperationsJob version conflict
+    - EXC-37204 Resolved (Dennis Wang) · ZD idle 3d · Teams confirms 8.9.15 fix
+    - Wait — under threshold, no action.
+  - #37046 [normal/open] BH — Pre-Prod disk space
+    - OP-63674 Closed (ops-triage) · ZD idle 5d
+    - Soft nudge if you want — 5d is borderline; customer hasn't acked.
+
+  ---
+  High (15, 14 flagged)
+
+  Unassigned Jiras — push owners
+
+  - #35886 Not persisting prev-day values · IO-9392 · 257d silent
+  - #36124 Missing Arithmetic/Weighted Avg · IO-10107 · 201d silent
+  - #36275 Recommendation Volatility chart · IO-9897 (now unassigned — was Da 
+  Wang) · 165d silent
+  - #36605 Generated-On date format · IO-10146 · 77d silent
+  - #36998 App throws 500 on sort+nav · IO-10338 To Do · 14d silent
+  - #36984 SSO users can't see type docs · CONED-1277 To Do · 13d silent
+
+  → Now 6 unassigned at High (was 5). IO-9897 lost its owner. Worth flagging
+  when you escalate.
+
+  IO assigned — in motion
+
+  - #36274 Projected Inventory axis · IO-9896 In Progress (Saloni) · Jira idle
+  7d → light check-in OK
+
+  SO assigned
+
+  - #36597 Cost values switched · SO-10218 (Hadas) · Jira idle 6d → still moving
+
+  ConEd / Platform
+
+  - #36764 [hold] GenAI Amended Questions · CONED-1196 In Progress (Siyal) ·
+  Jira idle 19d → still waiting on 8.9; one nudge appropriate
+  - #36806 [open] CVO Map Legends · CONED-1172 In Review – PR (Suliz) · Jira
+  idle 12d → light nudge on PR merge
+  - #36802 [open] AI Studio long-running · PLAT-149090 Open (Vedant Parikh) —
+  flipped back from In Progress to Open · 44d customer silent · Teams "not fully
+   resolved" → ask customer to confirm + ask Vedant why it went back to Open
+  - #36604 [hold] AMI Freeform Filter · CONED-1168 In Review-QA (you) + NEW: 
+  EXC-37008 Open (Joao Fernandes) · ZD idle 38d → post ConEd a multi-Jira status
+   update; the EXC dependency wasn't visible to you before this refresh
+
+  Other
+
+  - #36964 [open] Icenter dashboard 15d gap · still no Jira · 17d silent → file 
+  a Jira today — has been on the High no-Jira list every brief
+  - #36919 [pending] Bank name shows company name · DE-489 In Review (you) ·
+  unflagged, moving
+
+  ---
+  Normal (36, 30 flagged)
+
+  Hadas Levi SO batch — moving
+
+  - #36527 Sort on Rule Status · SO-10160 Jira idle 6d
+  - #36596 Euro txns show $ · SO-10219 Jira idle 6d
+  - #36616 Loading indicator stuck · SO-10220 Jira idle 6d
+
+  → No action.
+
+  IO unassigned (Normal tier)
+
+  - #36288 Active Tab incorrect · IO-9941 · 158d silent
+  - #36289 Filter Panel Config Load · IO-9997 · 150d silent
+  - #36347 App intermittently fails · IO-10062 · 52d silent
+  - #36523 Δ Max Value/Quantity inverted · IO-10130 · 39d silent
+
+  Shell — Ravi Khadka, still 4, stagnant
+
+  - #36768 [pending] March alerts open · SHEL-5823 · Jira idle 20d
+  - #36902 [pending] Norco flatline · SHEL-5829 · Jira idle 31d ← worst
+  - #36917 [pending] -129% Top 10 · SHEL-5830 · Jira idle 28d
+  - #36953 [pending] Mars ZAN-701 · SHEL-5835 · Jira idle 17d
+
+  → Shell escalation overdue. Backlog has actually gotten worse (SHEL-5829 went
+  from 28d → 31d). Send the escalation note this week.
+
+  BHSO unassigned (11) — wave 2
+
+  Last brief had #37016-#37026 unassigned BHSO; those resolved. Now 11 new ones:
+  - #37072 BHSO-2213 · #37073 BHSO-2214 · #37074 BHSO-2215 (3 carryover)
+  - #37092 BHSO-2228 · #37093 BHSO-2229 · #37094 BHSO-2230 · #37095 BHSO-2231 ·
+  #37096 BHSO-2232 · #37097 BHSO-2233 · #37098 BHSO-2234 · #37101 BHSO-2235 (8
+  fresh)
+
+  → One BHSO PM nudge again. Pattern repeating — worth asking BHSO PM for an SLA
+   on assignment, not just one-off.
+
+  #35694 — multi-Jira, now correctly flagged
+
+  - #35694 [open] Raw Actual Lead Time · EXC-35590 (Closed) + IO-9131 (Open, 
+  Saloni Khasgiwala) · 300d silent · ZD idle 34d
+    - Action: push IO-9131 status with Saloni (she also owns IO-9896). Don't
+  close ZD.
+
+  #37007 — still unassigned
+
+  - #37007 History Recommendations Tab · BHIOAPPDEV-2437 To Do, unassigned · 13d
+   silent → bundle with IO batch
+
+  Other assigned
+
+  - #36533 c3CSV nested fields · EXC-37009 (Jeff Fischer) · Jira idle 5d →
+  moving
+  - #36244 [pending] ActionQueue.clear() · EXC-36533 (bot mailbox) · 174d silent
+   · ZD idle 42d → still effectively unowned, EXC PM push needed
+  - #36939 [pending] High CPU on QE LNG · OP-63470 Pending (Qing Shao) — got a
+  real owner! · Teams "is this resolved?" → ping customer to confirm, Ops is on
+  it
+  - #37030 [open] F-04 TX8 risk score · DOWREL-3464 (Oliver Nie) · Jira idle 5d
+  · 12d silent → customer-silent nudge appropriate
+  - #29311 [open] Delete SME Comments · DSE-1963 (Suman) · 39d ZD idle · 14d
+  Jira idle → ancient, decide: ping or close
+
+  Unflagged / new — needs triage
+
+  - #36826 [open] CVREL Model configure failing · NEW Jiras visible: EXC-37219 
+  (Jeff) + SHEL-5827 (Ravi) · Jira idle 3d → both moving; review the SHEL side
+  you didn't know about before
+  - #37051 [pending] GenAI usability enhancement · 3d → product/close
+  - #37059 [pending] CV-REL sensor correlation jobs failing · 3d → file Jira
+  - #37075 [pending] CVREL cleanup of divested alerts · 3d → file Jira
+  - #37100 [open] CVREL Long running Model config Job · 3d NEW → triage / file
+  - #37103 [open] CV Sync Issue – Alerts not syncing · 3d NEW → triage / file
+
+  ---
+  Low (1, flagged)
+
+  - #36388 Sort missing for Supplier ID/Name · IO-10078 unassigned · 136d silent
+   → roll into IO batch
+
+  ---
+  Patterns
+
+  1. Multi-Jira fix is working — surfaced two hidden dependencies (#36604
+  EXC-37008, #36826 SHEL-5827). #35694 correctly dropped out of awaiting-ack.
+  2. BHSO unassigned cluster is a recurring pattern — first wave
+  (BHSO-2203-2212) resolved, second wave (BHSO-2228-2235) immediately appeared.
+  11 unassigned BHSO right now. Worth asking BHSO PM for a process commitment,
+  not just per-batch nudges.
+  3. Shell SHEL-5829 hit 31d Jira idle — escalation note to Shell engineering
+  lead is overdue.
+  4. 5 CVREL tickets are filed but unprocessed (#36826 has Jira, others don't):
+  #37051, #37059, #37075, #37100, #37103. Looks like a CVREL push from Chevron —
+   worth dedicating a triage block.
+  5. #36964 still has no Jira at 17d — same complaint as 06-25 and 06-26.
+  Highest-priority untracked item.
+  6. One owner gained, one owner lost: OP-63470 now has Qing Shao (was
+  ops-triage); IO-9897 lost Da Wang (now unassigned). Both worth noting.
+
+⏺ User answered Claude's questions:
+  ⎿  · Where do you want to dig in? → Stop
+
+⏺ Stopping here.
+
+✻ Worked for 1m 37s
+
+※ recap: Goal: brief Liron on his Zendesk queue via /zd-status-full. Current task: walkthrough done on fresh 06-29 triage (52 open, 45 flagged). Next action: pick where to dig in — top option is triaging the 5 CVREL tickets.
+
+❯ /zd-status-full                                                               
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data fresh (triage.md generated today 11:28).
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Snapshot
+
+  - 64 open · 55 flagged (triage.md 2026-06-30 10:28 UTC) — +12 tickets vs 
+  06-29, heavy BH inbound day
+  - 0 closure-ready · 3 awaiting-ack (#36806 NEW, #36869, #37046) · 0
+  customer_waiting · ~30 unassigned_jira · ~30 stale · 4 resolution_lang
+  - New: #37115-#37132 (BHIOAPPDEV + BHSO defects), plus owner moves: EXC-37009 
+  → John Coker (was Jeff Fischer), CONED-1172 → Closed (Suliz Basnet done)
+
+  Closure-ready (0)
+
+  None.
+
+  Awaiting customer ack (3)
+
+  - #36806 [high/open] ConEd — CVO Map Legends
+    - CONED-1172 Closed (Suliz Basnet) · ZD idle 13d → follow up now — Suliz
+  closed it; let Andrew know it's done.
+  - #36869 [high/hold] ConEd — MlOperationsJob version conflict
+    - EXC-37204 Resolved (Dennis Wang) · ZD idle 4d → soft nudge acceptable.
+  - #37046 [normal/open] BH — Pre-Prod disk space
+    - OP-63674 Closed (ops-triage) · ZD idle 6d → soft nudge if you want.
+
+  ---
+  High (15, all flagged)
+
+  Unassigned Jiras — push owners
+
+  - #35886 Not persisting prev-day values · IO-9392 · 258d silent
+  - #36124 Missing Arithmetic/Weighted Avg · IO-10107 · 202d silent
+  - #36275 Recommendation Volatility chart · IO-9897 unassigned · 166d silent
+  - #36605 Generated-On date format · IO-10146 · 78d silent
+  - #36998 App 500 on sort+nav · IO-10338 To Do · 15d silent
+  - #36984 SSO users can't see type docs · CONED-1277 To Do · 14d silent
+
+  → Still 6 unassigned at High, no movement on assignment in 4 days.
+
+  IO assigned — in motion
+
+  - #36274 Projected Inventory axis · IO-9896 In Progress (Saloni) · Jira idle
+  8d → still moving but Jira idle creeping up
+
+  SO assigned
+
+  - #36597 Cost values switched · SO-10218 (Hadas) · Jira idle 7d → moving
+
+  ConEd / Platform
+
+  - #36764 [hold] GenAI Amended Questions · CONED-1196 In Progress (Siyal) ·
+  Jira idle 20d → one nudge appropriate
+  - #36802 [open] AI Studio long-running · PLAT-149090 Open (Vedant) · Jira idle
+   2d · Teams "not fully resolved" · 45d customer silent → ping us-side: ask
+  Vedant for status + tell Andrew Mohini/Vedant are still on it
+  - #36604 [hold] AMI Freeform Filter · CONED-1168 In Review-QA (you) +
+  EXC-37008 Open (Joao) · ZD idle 39d → post a multi-Jira status update to 
+  Andrew (39 days is now untenable)
+
+  Other
+
+  - #36964 [open] Icenter dashboard 15d gap · still no Jira · 18d silent → file 
+  a Jira today — 4th brief in a row flagging this
+  - #36919 [pending] Bank name shows company name · DE-489 In Review (you) ·
+  picked up customer_silent:6d — was unflagged yesterday
+
+  ---
+  Normal (48, 39 flagged) — heavy day
+
+  Hadas Levi SO batch — moving
+
+  - #36527 Sort Rule Status · SO-10160 · Jira idle 7d
+  - #36596 Euro txns show $ · SO-10219 · Jira idle 7d
+  - #36616 Loading indicator stuck · SO-10220 · Jira idle 7d
+
+  IO unassigned (Normal)
+
+  - #36288 Active Tab incorrect · IO-9941 · 159d silent
+  - #36289 Filter Panel Config Load · IO-9997 · 151d silent
+  - #36347 App intermittently fails · IO-10062 · 53d silent
+  - #36523 Δ Max Value/Quantity inverted · IO-10130 · 40d silent
+
+  Shell — all 4 on Ravi Khadka, worsening
+
+  - #36768 [pending] March alerts · SHEL-5823 · Jira idle 21d
+  - #36902 [pending] Norco flatline · SHEL-5829 · Jira idle 32d ← longest ever
+  - #36917 [pending] -129% Top 10 · SHEL-5830 · Jira idle 29d
+  - #36953 [pending] Mars ZAN-701 · SHEL-5835 · Jira idle 18d
+
+  → Shell escalation overdue. Could use the /coe-escalate skill (now visible in
+  your skill list) — Shell CoE channel post.
+
+  BHSO unassigned (12) — wave 2 + new
+
+  Carryover: #37072 BHSO-2213, #37073 BHSO-2214, #37074 BHSO-2215, #37092
+  BHSO-2228, #37093 BHSO-2229, #37094 BHSO-2230, #37095 BHSO-2231, #37096
+  BHSO-2232, #37097 BHSO-2233, #37098 BHSO-2234, #37101 BHSO-2235
+
+  New today: #37120 BHSO-2236, #37121 BHSO-2237, #37122 BHSO-2238
+
+  BHIOAPPDEV unassigned (7) — NEW cluster appeared today
+
+  - #37007 History Recommendations Tab · BHIOAPPDEV-2437 (carryover, 14d silent)
+  - #37115 Dashboard Clear All not resetting · BHIOAPPDEV-2468
+  - #37116 Date fields include time · BHIOAPPDEV-2469
+  - #37117 Item SKU/Name filter duplicated · BHIOAPPDEV-2470
+  - #37119 Facility ID format inconsistent · BHIOAPPDEV-2471
+  - #37125 getDefaultDateRange 403 for Buyer/Exec roles · BHIOAPPDEV-2472
+  - #37126 Tier 1/2/3 filters duplicated · BHIOAPPDEV-2473
+
+  → Two PMs to ping now: BHSO + BHIOAPPDEV. Both are getting fresh defects
+  faster than they're being assigned.
+
+  #35694 — multi-Jira
+
+  - EXC-35590 Closed + IO-9131 Open (Saloni Khasgiwala) · 301d silent → push
+  Saloni on IO-9131. Do NOT close ZD.
+
+  EXC / Platform
+
+  - #36533 c3CSV nested fields · EXC-37009 (now John Coker, was Jeff Fischer) ·
+  Jira idle 0d → fresh handoff, give it a few days
+  - #36244 ActionQueue.clear() · EXC-36533 (bot mailbox) · 175d silent · ZD idle
+   43d → still unowned
+
+  Other assigned
+
+  - #36939 [pending] High CPU on QE LNG · OP-63470 Pending (Qing Shao) · Teams
+  "is this resolved?" · 13d silent → ping customer to confirm (Ops has it)
+  - #37030 [open] F-04 TX8 risk score · DOWREL-3464 (Oliver Nie) · Jira idle 6d
+  · 13d silent → customer-silent nudge appropriate
+  - #36826 [open] CVREL Model configure failing · EXC-37219 + SHEL-5827 (both
+  Open) · 6d silent → light follow-up
+  - #37051 GenAI usability enhancement · 6d silent → triage/close decision
+  - #37059 CV-REL Sensor correlation jobs · 6d silent → file a Jira
+  - #29311 [open] Delete SME Comments · DSE-1963 (Suman) · ZD idle 40d → ancient
+
+  Unflagged / new — needs triage (7)
+
+  - #37075 CVREL Cleanup of Divested Alerts · 1d → file Jira
+  - #37100 CVREL Long-running Model config Job · 1d → file Jira (or merge with
+  #36826)
+  - #37103 CV Sync issue – Alerts not syncing · SHEL-5842 (Ravi) — already has 
+  Jira filed, 1d old
+  - #37118 [pending] Set alert back to active – metric tiles don't update · 1d →
+   likely BHSO Jira needed
+  - #37123 Can't tag certain user in comments · 1d → triage / clarify
+  - #37129, #37130, #37131, #37132 — 4 more BH alert-savings defects · 0d →
+  likely BHSO Jiras
+
+  ---
+  Low (1, flagged)
+
+  - #36388 Sort missing for Supplier ID/Name · IO-10078 unassigned · 137d silent
+   → IO batch
+
+  ---
+  Patterns
+
+  1. BH defect inbound is now a flood — 15 new BHIOAPPDEV + BHSO defects in two
+  days. BH is in heavy QA mode. Two PM-level conversations needed: BHIOAPPDEV
+  (new cluster) + BHSO (recurring). One ask each: "what's the SLA on triaging
+  incoming defects?" rather than per-ticket nudges.
+  2. #36964 (High, BH) at 18 days with no Jira — same complaint 5 briefs in a
+  row. This is now the most overdue single item.
+  3. Shell SHEL-5829 at 32d Jira idle — escalation no longer optional. The new
+  /coe-escalate skill is built for exactly this.
+  4. Owner moves worth knowing:
+    - EXC-37009 Jeff Fischer → John Coker (fresh, give time)
+    - CONED-1172 Suliz Basnet → Closed (you can ack to Andrew)
+    - IO-9897 lost Da Wang earlier — still unassigned
+  5. Multi-Jira tickets newly visible: #35694, #36604, #36826. The fix is paying
+   off.
+  6. 5 CVREL tickets still in CVREL backlog (#36826 has Jira; #37051 just
+  enhancement; #37059, #37075, #37100, #37103 — only #37103 newly has a Jira).
+⏺ User answered Claude's questions:
+  ⎿  · Where do you want to dig in? → stop
+
+⏺ Stopping here.
+
+✻ Churned for 1m 19s
+
+※ recap: You're triaging your Zendesk queue via /zd-status-full — 64 open, 55 flagged, with 3 awaiting-ack, ~30 unassigned Jiras, and Shell SHEL-5829 at 32d idle. You paused before picking a next action; I offered Shell CoE escalation, ack drafts, filing a Jira for #36964, or triaging today's 7 unflagged tickets.
+
+❯ /zd-status-full                                                               
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data fresh (triage.md 10:01 today).
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Snapshot
+
+  - 46 open · 40 flagged (triage.md 2026-07-01 09:01 UTC) — massive drop: 64 → 
+  46 (−18) since 06-30
+  - 0 closure-ready · 3 awaiting-ack (unchanged from yesterday) · 0
+  customer_waiting · ~12 unassigned_jira (down from ~30) · ~22 stale
+  - Yesterday's BHSO wave 2 (11-13 tickets) and BHIOAPPDEV cluster (6 tickets) 
+  mostly cleared off the active queue — someone did a big sweep on the ZD side.
+  Likely marked solved.
+  - Two new BHSO Jiras today: #37131 → BHSO-2239, #37132 → BHSO-2240
+  - #37059 finally got a Jira: SHEL-5843 (Ravi Khadka)
+
+  Closure-ready (0)
+
+  None.
+
+  Awaiting customer ack (3)
+
+  - #36806 [high/open] ConEd — CVO Map Legends
+    - CONED-1172 Closed (Suliz Basnet) · ZD idle 1d — you posted the ack
+  yesterday. Wait.
+  - #36869 [high/hold] ConEd — MlOperationsJob version conflict
+    - EXC-37204 Resolved (Dennis Wang) · ZD idle 5d → soft nudge — 8.9.15 fix
+  confirmed in Teams.
+  - #37046 [normal/open] BH — Pre-Prod disk space
+    - OP-63674 Closed (ops-triage) · ZD idle 7d → soft nudge — 1 week is the
+  threshold.
+
+  ---
+  High (15, all flagged)
+
+  Unassigned Jiras (6) — still stuck
+
+  - #35886 Not persisting prev-day values · IO-9392 · 259d silent
+  - #36124 Missing Arithmetic/Weighted Avg · IO-10107 · 203d silent
+  - #36275 Recommendation Volatility chart · IO-9897 · 167d silent
+  - #36605 Generated-On date format · IO-10146 · 79d silent
+  - #36998 App 500 on sort+nav · IO-10338 To Do · 16d silent
+  - #36984 SSO users can't see type docs · CONED-1277 To Do · 15d silent
+
+  → Still 6, still no assignment movement in 5+ days.
+
+  IO assigned — active
+
+  - #36274 Projected Inventory axis · IO-9896 In Progress (Saloni) · Jira idle
+  9d — creeping up, consider a light check-in
+
+  SO assigned
+
+  - #36597 Cost values switched · SO-10218 (Hadas) · Jira idle 8d → still moving
+   but slowing
+
+  ConEd / Platform
+
+  - #36764 [hold] GenAI Amended Questions · CONED-1196 In Progress (Siyal) ·
+  Jira idle 21d → 8.9 upgrade dependency
+  - #36802 [open] AI Studio long-running · PLAT-149090 Open (Vedant) · Jira idle
+   3d · 46d customer silent · Teams "not fully resolved" → ping customer to
+  close the loop
+  - #36604 [hold] AMI Freeform Filter · CONED-1168 + EXC-37008 (Joao) · ZD idle
+  40d — same as yesterday, post a status update to ConEd now
+
+  Other
+
+  - #36964 [open] Icenter dashboard 15d gap · STILL no Jira · 19d silent → file 
+  a Jira today — 6th brief in a row
+  - #36919 [pending] Bank name shows company name · DE-489 In Review (you) ·
+  picked up customer_silent:7d yesterday, still fresh
+
+  ---
+  Normal (30, 24 flagged) — much lighter than yesterday
+
+  Hadas Levi SO batch
+
+  - #36527 · #36596 · #36616 — all SO-* Jira idle 8d → creeping into stale
+  territory but still moving
+
+  IO unassigned (Normal)
+
+  - #36288 IO-9941 · 160d silent
+  - #36289 IO-9997 · 152d silent
+  - #36347 IO-10062 · 54d silent
+  - #36523 IO-10130 · 41d silent
+
+  Shell — Ravi Khadka backlog, worse again
+
+  - #36768 [pending] SHEL-5823 · Jira idle 22d
+  - #36902 [pending] SHEL-5829 · Jira idle 33d ← worst
+  - #36917 [pending] SHEL-5830 · Jira idle 30d
+  - #36953 [pending] SHEL-5835 · Jira idle 19d
+
+  → SHEL-5829 hit 33d Jira idle. /coe-escalate is the right tool now.
+
+  BHSO unassigned — only 2 today (down from 12)
+
+  - #37131 BHSO-2239 (1d)
+  - #37132 BHSO-2240 (1d)
+
+  BHIOAPPDEV unassigned — down to 1
+
+  - #37007 BHIOAPPDEV-2437 · 15d silent → still stuck, bundle with IO batch
+
+  #35694 — multi-Jira, still needs push
+
+  - EXC-35590 Closed + IO-9131 Open (Saloni) · 302d silent · Jira idle 7d → push
+   Saloni on IO-9131. Do NOT close ZD.
+
+  EXC / Platform
+
+  - #36533 c3CSV nested fields · EXC-37009 (John Coker) · Jira idle 1d → new
+  owner active, no action
+  - #36244 [pending] ActionQueue.clear() · EXC-36533 (bot mailbox) · 176d silent
+   · ZD idle 44d → still unowned, worst platform ticket
+
+  Other assigned
+
+  - #36939 [open] High CPU on QE LNG · OP-63470 Pending (Qing Shao) · ZD idle 0d
+   — someone commented today, off the customer_silent radar
+  - #37030 [open] F-04 TX8 · DOWREL-3464 (Oliver Nie) · 14d silent →
+  customer-silent nudge
+  - #36826 [open] CVREL Model configure · EXC-37219 + SHEL-5827 · 7d silent →
+  light follow-up
+  - #37051 GenAI usability enhancement · 7d silent → decide: file or close
+  - #37059 [open] CV-REL Sensor correlation · NOW HAS SHEL-5843 (Ravi, fresh) ·
+  7d silent
+
+  Unflagged / new — still needs triage (6)
+
+  - #37075 CVREL Cleanup of Divested Alerts · 2d → file Jira
+  - #37100 CVREL Long-running Model config Job · 2d → file Jira (or merge with
+  #36826)
+  - #37103 CV Sync issue · SHEL-5842 (Ravi) — already has Jira
+  - #37118 Alerts metric tiles not updating · 1d → file BHSO
+  - #37129 Reject unexpected price increase · 1d → file BHSO
+  - #37130 Reject + reactivate metric tiles · 1d → file BHSO
+
+  #29311 — ancient
+
+  - Delete SME Comments · DSE-1963 (Suman) · ZD idle 41d · Jira idle 16d →
+  decide: ping or close
+
+  ---
+  Low (1, flagged)
+
+  - #36388 Sort missing for Supplier ID/Name · IO-10078 · 138d silent → IO batch
+
+  ---
+  Patterns
+
+  1. BH cleaned house. ~18 BHSO/BHIOAPPDEV tickets dropped off the active queue
+  overnight. Whoever assigned or closed those on BH's side moved fast. Worth
+  understanding what triggered it (batch verification pass?) so you can
+  replicate it for future waves.
+  2. Shell SHEL-5829 at 33d Jira idle — /coe-escalate skill is built exactly for
+   this. Third brief calling it out.
+  3. #36964 at 19 days with no Jira — 6th consecutive brief. This is now the
+  single most overdue action.
+  4. Three CVREL tickets have Jiras now (#37059 SHEL-5843, #37103 SHEL-5842,
+  #36826 SHEL-5827) — all on Ravi Khadka. Ravi is now owning 7+ SHEL Jiras.
+  Shell escalation should mention the load, not just the age.
+  5. #36244 ActionQueue at 44d ZD idle / 176d customer silent — worst active
+  ticket. Either file with EXC PM directly or ask BH if it's still relevant.
+  6. The 3 awaiting-ack tickets are all just below action-now: #36806 (1d —
+  wait), #36869 (5d — soft nudge), #37046 (7d — soft nudge). All doable in one
+  sitting.
+
+⏺ User answered Claude's questions:
+  ⎿  · Where do you want to dig in? → Stop
+
+⏺ Stopping here.
+
+✻ Baked for 1m 18s
+
+※ recap: You've been reviewing your Zendesk queue via /zd-status-full; today's brief flagged the same recurring items (Shell SHEL backlog escalation, #36964 still needs a Jira at 19 days). Pick one to act on when you're back.
+
+❯ I want to go over all my old solved tickets and see if I find any repeting    
+  tickets or similar tickets. Can you review the code we have here and see what 
+   else is needed?                                                              
+
+⏺ Good question — this is a bigger change than a script tweak, so let me scan
+  what we've got and lay out the shape before writing anything.
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ Here's what we have and what's missing, with the open decisions I'd want to
+  check before writing anything.
+
+  What we already have that's reusable
+
+  - Zendesk auth + paginate helpers (zd_pull.py:47-95) — session builder,
+  429/401 handling, offset pagination against /search.json.
+  - Ticket blob shape (zd_pull.py:120-127) — {ticket, users, groups, 
+  organizations, comments} — perfect to reuse for solved tickets.
+  - Jira enrichment (zd_enrich.py) reads data/tickets.json — untouched by
+  anything solved-side as long as we keep separate storage.
+  - Priority audit (zd_priority_audit.py) already searches beyond your own queue
+   (type:ticket priority:X) and documents the two hard limits: Search caps at 
+  1000 results per query, and Zendesk archives closed tickets after ~120 days —
+  archived tickets don't come back from Search.
+
+  What's missing
+
+  1. Solved-tickets puller — new zd_pull_solved.py. Same helpers, different
+  query, separate storage (data/solved/…) so the daily refresh doesn't clobber
+  it.
+  2. Similarity script — new zd_similar.py. Reads data/tickets/*.json +
+  data/solved/*.json, groups related tickets, writes similar.md.
+  3. Signals to combine (all cheap, no new deps):
+    - Same Jira key — you already enrich Jiras; two ZDs pointing to the same
+  Jira are trivially related. Best signal, ~free.
+    - Normalized subject match — strip [Defect], [CVREL], ticket ID refs,
+  lowercase, hash. Catches the "Alerts Savings Page: X vs Y vs Z" family.
+    - Token/bigram Jaccard on subject — for fuzzy near-duplicates without
+  hitting an embedding API. Plain Python.
+    - Same organization + overlapping custom fields — useful for grouping
+  per-customer recurring issues.
+  4. Handling of archived closed tickets — if you care about anything solved
+  >120 days ago, we'd need the /incremental/tickets.json endpoint (a different
+  API, exportable, no 1000-cap). Bigger change; may not be worth it depending on
+   your goal.
+
+  Open decisions before I build
+
+⏺ User answered Claude's questions:
+  ⎿  · Which solved tickets do you want to pull? → We can start with option 1, 
+     but maybe later I would like to pull older tickets.
+     · What comparisons are most useful? → Solved tickets vs solved tickets, 
+     Open tickets vs solved tickets
+     · What signals should we combine? → Normalized subject match, Token Jaccard
+      on subject + description, Can you do the embeddings
+
+⏺ Good. Locking in: last-120d solved via Search (with an eye toward
+  /incremental/tickets.json later); both solved↔solved and open↔solved; three
+  signals combined.
+
+  Two last decisions before I write anything:
+
+⏺ User declined to answer questions
+  ⎿  · Which embedding provider? (OpenAI text-embedding-3-small (recommended) / 
+     Local sentence-transformers model / Anthropic Voyage AI (voyage-3))
+     · How should the report be shaped? (Both: clusters + per-open top-N 
+     (recommended) / Just solved↔solved clusters / Just per-open top-N)
+
+⏺ Quick clarification — Claude Desktop is a chat app, not an embeddings API. And
+   Anthropic doesn't offer a text-embeddings API (Anthropic acquired Voyage AI
+  and points you there for embeddings). So a Python script can't call "Claude"
+  for embeddings.
+
+  Options that actually work from a script are:
+
+  - Voyage AI (Anthropic-affiliated) — needs a separate Voyage API key (not your
+   Claude/Anthropic key). Costs ~$0.02/1M tokens.
+  - OpenAI text-embedding-3-small — needs OPENAI_API_KEY. Same ballpark cost.
+  - Local sentence-transformers — no key, no cost, but adds torch + ~90MB model.
+
+  If you don't already have a Voyage or OpenAI account and don't want to sign
+  up, we can still do a strong version without embeddings (normalized subject
+  match + token Jaccard on subject+description — both catch obvious dupes and
+  near-duplicates). Add embeddings later if the cheap signals aren't enough.
+
+⏺ User answered Claude's questions:
+  ⎿  · Given that, how do you want to handle embeddings? → Skip embeddings for 
+     now, start with subject match + Jaccard
+     · How should the similarity report be shaped? → Both: clusters + per-open 
+     top-N (recommended)
+
+⏺ Final plan — this is what I'll build:
+
+  zd_pull_solved.py (new)
+
+  - Reuses zd_pull.py's session/paginate/blob shape.
+  - Query: type:ticket assignee:me status:solved status:closed (Zendesk Search —
+   last ~120d, no way around the archive).
+  - Writes data/solved/<id>.json + data/solved.json. Wipes only data/solved/ per
+   run.
+  - Warns if the 1000-result cap is hit (following the zd_priority_audit.py
+  pattern).
+  - Not added to zd_refresh.sh — this is ad-hoc, not daily.
+
+  zd_similar.py (new)
+
+  - Reads data/tickets/*.json (open) + data/solved/*.json (solved).
+  - Signal 1 — normalized subject hash: strip [Defect], [CVREL], [CEREL],
+  ticket-ID refs, HTML entities, lowercase. Exact-match bucket = highest
+  confidence.
+  - Signal 2 — token bigram Jaccard on subject + first ~500 chars of 
+  description. Threshold configurable (start at ~0.4).
+  - Writes similar.md:
+    a. Solved↔solved clusters — recurring problem families, largest first,
+  showing per-ticket subject + org + close date.
+    b. Per-open top-N — for each open ticket, up to 3 closest solved matches
+  with a resolution hint (last public comment or Jira status).
+
+  Not doing (yet)
+
+  - Embeddings (deferred until we see whether Jaccard is enough).
+  - /incremental/tickets.json for archived tickets (bigger API change;
+  deferred).
+  - CLAUDE.md update — I'll add a short note about the new scripts.
+
+  Green light to write it?
+
+✻ Crunched for 2m 9s
+
+❯ yes                                                                           
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Write(zd_pull_solved.py)  ⎿  Wrote 207 lines to zd_pull_solved.py
+       1 #!/usr/bin/env python3
+       2 """Pull solved/closed Zendesk tickets assigned to the authentica
+       3 
+       4 Writes:
+       5   data/solved.json         — array of full blobs for all pulled 
+       6   data/solved/<id>.json    — one full blob per ticket
+       7 
+       8 Each run wipes data/solved/ so stale tickets do not linger.
+      10 Not part of the daily zd_refresh.sh flow — this is ad-hoc, run w
+         hen you want
+     … +222 lines (ctrl+o to expand)
+
+⏺ Write(zd_similar.py)
+  ⎿  Wrote 384 lines to zd_similar.py
+       1 #!/usr/bin/env python3
+       2 """Find repeating / similar tickets across the current queue and
+          solved history.
+       4 Reads:
+       5   data/tickets/*.json   — current open tickets (from zd_pull.py)
+       6   data/solved/*.json    — solved/closed tickets (from zd_pull_so
+         lved.py)
+       7 
+       9   similar.md            — two sections:
+      10     1. Solved <-> solved clusters (recurring problem families)
+     … +421 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Both scripts parse; normalization strips bracket tags, Jira keys, and long
+  incident IDs as expected. Adding a short CLAUDE.md note so future you (and me)
+   know these exist.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 2 lines
+      79  - `data/jira/<KEY>.json`    — one Jira issue blob per linked ke
+          y.
+      80  - `data/teams/<id>.json`    — parent Teams messages referenced 
+          from ticket #id.
+      81  - `data/audit/*.csv`        — output of `zd_priority_audit.py` 
+          (separate flow).
+      82 +- `data/solved.json`        — output of `zd_pull_solved.py` (se
+         +parate flow).                                                  
+      83 +- `data/solved/<id>.json`   — one full solved-ticket blob.     
+      84  
+      85  Each script wipes only its own output directory before writing,
+           so stale
+      86  data does not linger. `data/` is gitignored.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 31 lines
+      140  python zd_priority_audit.py --history --years 4   # last 4 yea
+           rs
+      141  ```
+      142  
+      143 +## Similarity analysis (`zd_pull_solved.py` + `zd_similar.py`)
+          + — separate from daily flow                                   
+      144 +                                                              
+      145 +Ad-hoc tools for finding repeating or near-duplicate tickets a
+          +cross your                                                    
+      146 +solved history and current open queue. Not wired into `zd_refr
+          +esh.sh`.                                                      
+      147 +                                                              
+      148 +**`zd_pull_solved.py`** — pulls Zendesk tickets `assigned:me` 
+          +with                                                          
+      149 +`status:solved` or `status:closed` via Search, sorted by `upda
+          +ted_at desc`.                                                 
+      150 +Writes `data/solved.json` and `data/solved/<id>.json` (same bl
+          +ob shape as                                                   
+      151 +`zd_pull.py`). Wipes only its own dir. Same 120-day archive li
+          +mit and                                                       
+      152 +1000-result Search cap as `zd_priority_audit.py` — script warn
+          +s on the cap.                                                 
+      153 +To reach older history we'd need to switch to `/incremental/ti
+          +ckets.json`                                                   
+      154 +(not implemented).                                            
+      155 +                                                              
+      156 +**`zd_similar.py`** — reads `data/tickets/*.json` (open) and  
+      157 +`data/solved/*.json` (solved), writes `similar.md` with two se
+          +ctions:                                                       
+      158 +1. **Recurring solved-ticket clusters** — groups of ≥2 solved 
+          +tickets that                                                  
+      159 +   share a normalized subject (bracket tags / Jira keys / INC 
+          +IDs stripped)                                                 
+      160 +   OR a token-bigram Jaccard ≥ 0.40.                          
+      161 +2. **Per open ticket, top-3 nearest solved matches** — Jaccard
+          + ≥ 0.25, with                                                 
+      162 +   the last public C3 comment on the solved ticket as a resolu
+          +tion hint.                                                    
+      163 +                                                              
+      164 +No external APIs or new deps — stdlib only. Add an embedding s
+          +ignal later                                                   
+      165 +if these two prove insufficient.                              
+      166 +                                                              
+      167 +Usage:                                                        
+      168 +```bash                                                       
+      169 +source .venv/bin/activate                                     
+      170 +python zd_pull_solved.py     # pulls last ~120d of your solved
+          + tickets                                                      
+      171 +python zd_similar.py         # reads open + solved, writes sim
+          +ilar.md                                                       
+      172 +```                                                           
+      173 +                                                              
+      174  ## Claude Code skills
+      175  
+      176  Project-local skills under `.claude/skills/` wrap the daily fl
+           ow:
+
+⏺ Done. Summary of what was added:
+
+  File: zd_pull_solved.py (new)
+  Purpose: Mirrors zd_pull.py. Pulls solved+closed tickets assigned:me, writes
+    data/solved/<id>.json + data/solved.json. Warns on the 1000-result cap;
+  notes
+     the 120-day archive limit.
+  ────────────────────────────────────────
+  File: zd_similar.py (new)
+  Purpose: Reads open + solved, writes similar.md. Two sections: recurring
+    solved-ticket clusters, and per-open top-3 solved matches. Uses
+    normalized-subject hash + token-bigram Jaccard. No new deps.
+  ────────────────────────────────────────
+  File: CLAUDE.md
+  Purpose: Added storage entries for data/solved.json + data/solved/, and a
+    "Similarity analysis" section documenting both scripts and their limits.
+
+  To try it:
+
+  cd /Users/lironstroh/github/ZDTickets
+  source .venv/bin/activate
+  python zd_pull_solved.py
+  python zd_similar.py
+
+  Then open similar.md and see how it reads. Things I'd expect to want to tune
+  once we see real output:
+
+  - Jaccard thresholds (MIN_JACCARD_CLUSTER = 0.40, MIN_JACCARD_OPEN = 0.25) —
+  too many/too few matches → adjust in zd_similar.py.
+  - Stopwords list — I put in a small English set; may want to add C3-specific
+  noise words like defect, alert, page, savings if they dominate similarity for
+  the wrong reasons.
+  - Description truncation (500 chars) — customer emails are often long; more
+  chars = more signal but more noise from footers/quotes.
+
+  Paste back the header lines from zd_similar.py's stdout (Open tickets / Solved
+   history / Solved clusters / Open with match) and a sample cluster or two from
+   similar.md, and I can help tune.
+
+✻ Worked for 2m 57s
+
+❯ Will it pull only solved cases and compare or also pull open cases and find   
+  simialr tickets?                                                              
+
+⏺ Both, but through two separate steps. Here's the flow:
+
+  ┌─────────────────────┬──────────────────────────────────┬────────────────┐
+  │       Script        │          What it pulls           │    Storage     │
+  ├─────────────────────┼──────────────────────────────────┼────────────────┤
+  │ zd_pull.py          │ Only open tickets (status<solved │ data/tickets/  │
+  │ (existing daily)    │  assignee:me)                    │                │
+  ├─────────────────────┼──────────────────────────────────┼────────────────┤
+  │ zd_pull_solved.py   │ Only solved/closed tickets       │                │
+  │ (new)               │ (status:solved status:closed     │ data/solved/   │
+  │                     │ assignee:me, last ~120d)         │                │
+  ├─────────────────────┼──────────────────────────────────┼────────────────┤
+  │ zd_similar.py (new) │ Nothing — reads both dirs from   │ writes         │
+  │                     │ disk                             │ similar.md     │
+  └─────────────────────┴──────────────────────────────────┴────────────────┘
+
+  zd_similar.py then does two comparisons:
+
+  1. Solved ↔ solved — clusters the solved history into recurring problem
+  families ("we keep getting this Alerts Savings pattern").
+  2. Open ↔ solved — for each currently-open ticket, finds the top-3 nearest
+  solved matches ("have we seen this one before, and how did it end?").
+
+  So yes, open tickets participate — but only as the left side of the
+  open↔solved match. They're read from data/tickets/ (whatever your last
+  zd_pull.py refresh produced), not re-pulled.
+
+  One thing I didn't build
+
+  Open ↔ open (finding duplicates within your current queue). That wasn't in the
+   scope you picked. It'd be a small addition — same signals, same code — if
+  useful. Say the word and I'll add a third section to similar.md for it.
+
+✻ Cooked for 15s
+
+❯ Yes, please add also open vs open. Can you provide the full commands I should 
+   run?                                                                         
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 14 lines, removed 10 lines
+      186              self.parent[ra] = rb
+      187  
+      188  
+      189 -def cluster_solved(solved: list[dict]) -> list[list[dict]]:   
+      190 -    """Group solved tickets by exact normalized-subject OR Jac
+          -card >= threshold."""                                         
+      189 +def cluster_by_similarity(feats: list[dict]) -> list[list[dict
+          +]]:                                                           
+      190 +    """Group tickets by exact normalized-subject OR Jaccard >=
+          + threshold.                                                   
+      191 +                                                              
+      192 +    Used for both solved<->solved (recurring problem families)
+          + and open<->open                                              
+      193 +    (potential duplicates in the current queue).              
+      194 +    """                                                       
+      195      uf = UnionFind()
+      192 -    for f in solved:                                          
+      196 +    for f in feats:                                           
+      197          uf.find(f["tid"])  # ensure node exists
+      198  
+      199      # Signal 1: exact normalized subject.
+      200      by_norm: dict[str, list[dict]] = {}
+      197 -    for f in solved:                                          
+      201 +    for f in feats:                                           
+      202          if f["norm_subject"]:
+      203              by_norm.setdefault(f["norm_subject"], []).append(f
+           )
+      204      for group in by_norm.values():
+     ...
+      209              uf.union(first, other["tid"])
+      210  
+      211      # Signal 2: pairwise Jaccard >= threshold (O(n^2) — fine f
+           or a few hundred).
+      208 -    n = len(solved)                                           
+      212 +    n = len(feats)                                            
+      213      for i in range(n):
+      210 -        bi = solved[i]["bigrams"]                             
+      214 +        bi = feats[i]["bigrams"]                              
+      215          if not bi:
+      216              continue
+      217          for j in range(i + 1, n):
+      214 -            bj = solved[j]["bigrams"]                         
+      218 +            bj = feats[j]["bigrams"]                          
+      219              if not bj:
+      220                  continue
+      217 -            if uf.find(solved[i]["tid"]) == uf.find(solved[j][
+          -"tid"]):                                                      
+      221 +            if uf.find(feats[i]["tid"]) == uf.find(feats[j]["t
+          +id"]):                                                        
+      222                  continue  # already grouped via subject hash
+      223              if jaccard(bi, bj) >= MIN_JACCARD_CLUSTER:
+      220 -                uf.union(solved[i]["tid"], solved[j]["tid"])  
+      224 +                uf.union(feats[i]["tid"], feats[j]["tid"])    
+      225  
+      226      # Materialize clusters.
+      227      buckets: dict[int, list[dict]] = {}
+      224 -    for f in solved:                                          
+      228 +    for f in feats:                                           
+      229          root = uf.find(f["tid"])
+      230          buckets.setdefault(root, []).append(f)
+      231      clusters = [c for c in buckets.values() if len(c) >= 2]
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 33 lines, removed 7 lines
+      284  
+      285  
+      286  def render(open_feats: list[dict], solved_feats: list[dict],
+      287 -           clusters: list[list[dict]]) -> str:                
+      287 +           solved_clusters: list[list[dict]],                 
+      288 +           open_clusters: list[list[dict]]) -> str:           
+      289      lines: list[str] = []
+      290      lines.append("# Ticket similarity report")
+      291      lines.append("")
+      292      lines.append(
+      293          f"_Open: **{len(open_feats)}** · Solved history: **{le
+           n(solved_feats)}** · "
+      293 -        f"Solved clusters: **{len(clusters)}**_"              
+      294 +        f"Open dup clusters: **{len(open_clusters)}** · "     
+      295 +        f"Solved clusters: **{len(solved_clusters)}**_"       
+      296      )
+      297      lines.append("")
+      298      lines.append(
+     ...
+      301      )
+      302      lines.append("")
+      303  
+      302 -    # Section 1 ----------------------------------------------
+          --------------                                                 
+      303 -    lines.append(f"## Recurring solved-ticket clusters ({len(c
+          -lusters)})")                                                  
+      304 +    # Section 1 — open <-> open duplicates -------------------
+          +------------                                                  
+      305 +    lines.append(f"## Potential duplicates in current open que
+          +ue ({len(open_clusters)})")                                   
+      306      lines.append("")
+      305 -    if not clusters:                                          
+      307 +    lines.append("_Groups of ≥2 currently-open tickets that lo
+          +ok like the same issue. Consider merging or cross-linking._") 
+      308 +    lines.append("")                                          
+      309 +    if not open_clusters:                                     
+      310          lines.append("_None._")
+      311          lines.append("")
+      312      else:
+      309 -        for idx, cluster in enumerate(clusters, 1):           
+      313 +        for idx, cluster in enumerate(open_clusters, 1):      
+      314              orgs = sorted({f["org"] for f in cluster if f["org
+           "]})
+      315              lines.append(
+      316 +                f"### Open dup cluster {idx} · {len(cluster)} 
+          +tickets"                                                      
+      317 +                + (f" · orgs: {', '.join(orgs)}" if orgs else 
+          +"")                                                           
+      318 +            )                                                 
+      319 +            lines.append("")                                  
+      320 +            for f in cluster:                                 
+      321 +                updated = (f["updated_at"] or "")[:10]        
+      322 +                lines.append(                                 
+      323 +                    f"- **#{f['tid']}** [{f['priority']}/{f['s
+          +tatus']}] "                                                   
+      324 +                    f"({f['org'] or '?'}, updated {updated}) —
+          + {f['subject']}"                                              
+      325 +                )                                             
+      326 +            lines.append("")                                  
+      327 +                                                              
+      328 +    # Section 2 — solved <-> solved clusters -----------------
+          +------------                                                  
+      329 +    lines.append(f"## Recurring solved-ticket clusters ({len(s
+          +olved_clusters)})")                                           
+      330 +    lines.append("")                                          
+      331 +    if not solved_clusters:                                   
+      332 +        lines.append("_None._")                               
+      333 +        lines.append("")                                      
+      334 +    else:                                                     
+      335 +        for idx, cluster in enumerate(solved_clusters, 1):    
+      336 +            orgs = sorted({f["org"] for f in cluster if f["org
+          +"]})                                                          
+      337 +            lines.append(                                     
+      338                  f"### Cluster {idx} · {len(cluster)} tickets"
+      339                  + (f" · orgs: {', '.join(orgs)}" if orgs else 
+           "")
+      340              )
+     ...
+      347                  )
+      348              lines.append("")
+      349  
+      324 -    # Section 2 ----------------------------------------------
+          --------------                                                 
+      350 +    # Section 3 — open ticket -> solved matches --------------
+          +------------                                                  
+      351      lines.append(f"## Per open ticket, closest solved matches"
+           )
+      352      lines.append("")
+      353      if not solved_feats:
+
+⏺ Now wire the open-clusters into main() and update the stdout summary.
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 8 lines, removed 6 lines
+      398              "to enable similarity analysis.\n"
+      399          )
+      400  
+      401 -    clusters = cluster_solved(solved_feats) if solved_feats el
+          -se []                                                         
+      402 -    md = render(open_feats, solved_feats, clusters)           
+      401 +    solved_clusters = cluster_by_similarity(solved_feats) if s
+          +olved_feats else []                                           
+      402 +    open_clusters = cluster_by_similarity(open_feats) if open_
+          +feats else []                                                 
+      403 +    md = render(open_feats, solved_feats, solved_clusters, ope
+          +n_clusters)                                                   
+      404      SIMILAR_MD.write_text(md)
+      405      print(f"Wrote {SIMILAR_MD.relative_to(REPO_ROOT)}")
+      405 -    print(f"  Open tickets     : {len(open_feats)}")          
+      406 -    print(f"  Solved history   : {len(solved_feats)}")        
+      407 -    print(f"  Solved clusters  : {len(clusters)}")            
+      406 +    print(f"  Open tickets       : {len(open_feats)}")        
+      407 +    print(f"  Solved history     : {len(solved_feats)}")      
+      408 +    print(f"  Open dup clusters  : {len(open_clusters)}")     
+      409 +    print(f"  Solved clusters    : {len(solved_clusters)}")   
+      410      matched_open = sum(1 for of in open_feats if top_n_solved_
+           for_open(of, solved_feats))
+      409 -    print(f"  Open with match  : {matched_open}")             
+      411 +    print(f"  Open with match    : {matched_open}")           
+      412      return 0
+      413  
+      414  
+
+⏺ Update(CLAUDE.md)
+  ⎿  Added 6 lines, removed 3 lines
+      154  (not implemented).
+      155  
+      156  **`zd_similar.py`** — reads `data/tickets/*.json` (open) and
+      157 -`data/solved/*.json` (solved), writes `similar.md` with two se
+          -ctions:                                                       
+      158 -1. **Recurring solved-ticket clusters** — groups of ≥2 solved 
+          -tickets that                                                  
+      157 +`data/solved/*.json` (solved), writes `similar.md` with three 
+          +sections:                                                     
+      158 +1. **Potential duplicates in current open queue** — groups of 
+          +≥2 currently-open                                             
+      159 +   tickets that look like the same issue (same normalized subj
+          +ect OR Jaccard                                                
+      160 +   ≥ 0.40). Consider merging or cross-linking.                
+      161 +2. **Recurring solved-ticket clusters** — groups of ≥2 solved 
+          +tickets that                                                  
+      162     share a normalized subject (bracket tags / Jira keys / INC 
+           IDs stripped)
+      163     OR a token-bigram Jaccard ≥ 0.40.
+      161 -2. **Per open ticket, top-3 nearest solved matches** — Jaccard
+          - ≥ 0.25, with                                                 
+      164 +3. **Per open ticket, top-3 nearest solved matches** — Jaccard
+          + ≥ 0.25, with                                                 
+      165     the last public C3 comment on the solved ticket as a resolu
+           tion hint.
+      166  
+      167  No external APIs or new deps — stdlib only. Add an embedding s
+           ignal later
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Done. similar.md now has three sections: open↔open dupes first (most
+  actionable), then solved clusters, then per-open→solved matches.
+
+  Full command list
+
+  cd /Users/lironstroh/github/ZDTickets
+  source .venv/bin/activate
+
+  # 1. Refresh the current open queue (uses your usual daily flow)
+  python zd_pull.py
+
+  # 2. Pull solved/closed history (new — ad-hoc, last ~120 days of your solved 
+  tickets)
+  python zd_pull_solved.py
+
+  # 3. Compute similarity and write similar.md
+  python zd_similar.py
+
+  Then open similar.md.
+
+  - If you already ran today's ./zd_refresh.sh (which includes zd_pull.py), you
+  can skip step 1 and just run steps 2 + 3.
+  - Only step 2 makes API calls to Zendesk (~120 days of solved tickets, one
+  detail + comments call each — expect a few minutes if you have hundreds of
+  solved tickets).
+  - Step 3 is offline — no API calls, just reads data/tickets/ and data/solved/
+  and writes similar.md.
+
+  Paste the summary line printed by step 3 (Open tickets / Solved history / Open
+   dup clusters / Solved clusters / Open with match) plus a couple of example
+  clusters when you have output, and we can tune thresholds if needed.
+
+✻ Sautéed for 1m 33s
+
+※ recap: We're building similarity tools for your Zendesk queue: `zd_pull_solved.py` pulls solved tickets and `zd_similar.py` finds duplicates (open↔open, solved↔solved, open→solved). Next: run the three commands and paste back the summary output.
+
+❯ Wrote similar.md                                                              
+    Open tickets       : 44                                                     
+    Solved history     : 972                                                    
+    Open dup clusters  : 2                                                      
+    Solved clusters    : 57                                                     
+    Open with match    : 7                                                      
+
+⏺ Good data. Quick read on the numbers:
+
+  - 972 solved / 1000 cap — you're very close to the Search cap. If
+  zd_pull_solved.py printed the WARNING line (Zendesk Search returned >=1000 
+  results...), you're missing older solved tickets. Worth checking.
+  - 2 open dup clusters out of 44 open — current queue is mostly non-duplicate.
+  Plausible given yesterday's BH cleanup.
+  - 57 solved clusters — real signal.
+  - Only 7 of 44 open have any solved match at Jaccard ≥ 0.25. That feels low;
+  the threshold may be too strict, or the token normalization is stripping too
+  much.
+
+  Let me peek at the actual output to see quality before we tune.
+
+  Searched for 1 pattern (ctrl+o to expand)
+⏺ Interesting findings. Let me flag what jumps out before recommending tuning.
+
+  Good signal:
+  - Open cluster 1 (#37130, #37129, #37118) — three BH "alert set back to active
+   / metric tiles" defects filed within a day of each other. Genuine duplicate 
+  candidates — worth merging or cross-linking them.
+
+  Noisy signal:
+  - Open cluster 2 (#36596 Euro $, #36597 Total Cost switched, #36527 Sort on
+  Rule Status) — three Hadas Levi tickets but actually distinct issues. Matched
+  because they share boilerplate: [Defect], alerts page, savings, etc. False 
+  positive — Jaccard fooled by shared BH-defect vocabulary.
+  - Solved cluster 1 has 91 tickets — all Shell "SRS Deployment" / "Requesting
+  Stand By Support" tickets. Legitimately similar (recurring monthly deployment
+  requests) but this is a category, not a "problem that keeps happening." Buries
+   the interesting clusters below it.
+
+  Cap warning:
+  - 972 solved / 1000 cap — you almost certainly hit the Search cap. Whatever
+  came before ~120 days ago that's still non-archived may be truncated. Check
+  the terminal output from zd_pull_solved.py — did it print the WARNING: Zendesk
+   Search returned >=1000 results line?
+
+  Let me peek at a few more clusters to gauge how bad the boilerplate problem
+  is.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ The output tells a clear story — two very different signals are mixed
+  together:
+
+  What the clusters actually contain
+
+  Type: Templated recurring work-orders
+  Example: Cluster 1 (91) — Shell "SRS Deployment / Standby Support" · Cluster 2
+
+    (72) — ENGIE "MEP PROD 7.36.7 tag mmd-v3.X"
+  Actionability: Not bugs — scheduled work. Noisy but real. Buries the
+    interesting stuff.
+  ────────────────────────────────────────
+  Type: Real recurring defects / dupes
+  Example: Cluster 31 (2) — CVREL "Alerts in Manual mode" (Shell, filed twice) ·
+
+    Cluster 30 (2) — NYPA "removal of EO88 Account"
+  Actionability: These are what you want to find. Hidden behind 20+ template
+    clusters.
+
+  The current "sort by size desc" is exactly backwards for your goal — small
+  tight clusters are the actionable ones; the 91-ticket cluster is just "Shell
+  requests deployment support every month."
+
+  Also confirmed
+
+  - False positive on open cluster 2 (#36596/#36597/#36527 — three distinct
+  Hadas defects grouped by BH-defect boilerplate).
+  - Only 7/44 open matched at 0.25 — probably too strict.
+
+  Tuning options
+
+⏺ User answered Claude's questions:
+  ⎿  · How do you want to reshape the report? → Sort clusters small→large, 
+     Truncate huge clusters
+     · Loosen the open→solved threshold? → Lower to 0.20 (recommended)
+     · Add stopwords for template boilerplate? → Add boilerplate stopwords 
+     (recommended)
+
+⏺ Making all four changes.
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 7 lines, removed 4 lines
+      36  SOLVED_DIR = DATA_DIR / "solved"
+      37  SIMILAR_MD = REPO_ROOT / "similar.md"
+      38  
+      39 -# Similarity thresholds. Tuned conservatively — bump `MIN_JACCA
+         -RD_*` down if                                                  
+      40 -# too few matches surface; bump up if noise dominates.         
+      41 -MIN_JACCARD_CLUSTER = 0.40   # solved<->solved clustering thres
+         -hold                                                           
+      42 -MIN_JACCARD_OPEN    = 0.25   # per-open top-N minimum (lower — 
+         -we want reach)                                                 
+      39 +# Similarity thresholds. Tuned from first-run output — bump dow
+         +n if too few                                                   
+      40 +# matches surface; bump up if noise dominates.                 
+      41 +MIN_JACCARD_CLUSTER = 0.40   # solved<->solved and open<->open 
+         +clustering threshold                                           
+      42 +MIN_JACCARD_OPEN    = 0.20   # per-open top-N minimum (lower — 
+         +we want reach)                                                 
+      43  TOP_N_PER_OPEN      = 3
+      44  DESC_TRUNCATE_CHARS = 500
+      45 +# Cap how many tickets we list inside a single cluster in the r
+         +eport — the rest                                               
+      46 +# collapse into a "...N more" line so huge templated clusters d
+         +on't dominate.                                                 
+      47 +MAX_TICKETS_PER_CLUSTER_DISPLAY = 5                            
+      48  
+      49  # Prefix tags to strip from subjects during normalization. Case
+          -insensitive.
+      50  BRACKET_TAGS_RE = re.compile(r"^\s*(?:\[[^\]]{0,40}\]\s*)+", re
+          .IGNORECASE)
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 11 lines, removed 1 line
+      62  )
+      63  HTML_TAG_RE = re.compile(r"<[^>]+>")
+      64  WS_RE = re.compile(r"\s+")
+      65 -# Basic English stopwords — small set, keep the signal.        
+      65 +# Basic English stopwords + template/boilerplate words that dom
+         +inated the first                                               
+      66 +# run's clusters. Adding these words drops recurring work-order
+         + templates                                                     
+      67 +# (Shell "Standby Support", ENGIE "MEP PROD tag") and BH defect
+         + boilerplate                                                   
+      68 +# ("defect alerts page savings") so real similarity signal wins
+         +.                                                              
+      69  STOPWORDS = {
+      70 +    # English                                                  
+      71      "the", "a", "an", "and", "or", "but", "of", "in", "on", "at
+          ", "to",
+      72      "for", "from", "with", "by", "is", "are", "was", "were", "b
+          e", "been",
+      73      "being", "as", "that", "this", "these", "those", "it", "its
+          ", "we",
+     ...
+      76      "who", "what", "how", "will", "would", "should", "can", "co
+          uld", "may",
+      77      "might", "do", "does", "did", "have", "has", "had", "i", "m
+          e", "my",
+      78      "am", "any", "all", "some", "there", "here",
+      79 +    # BH defect / alerts-page boilerplate                      
+      80 +    "defect", "alert", "alerts", "page", "savings", "issue", "e
+         +rror",                                                         
+      81 +    # Recurring work-order / deployment templates              
+      82 +    "deployment", "deploy", "standby", "support", "requesting",
+         + "request",                                                    
+      83 +    "planned", "provisioning", "prod", "production", "upgrade",
+         + "release",                                                    
+      84 +    "tag", "hotfix", "team", "during", "information",          
+      85  }
+      86  
+      87  
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 4 lines, removed 2 lines
+      242          root = uf.find(f["tid"])
+      243          buckets.setdefault(root, []).append(f)
+      244      clusters = [c for c in buckets.values() if len(c) >= 2]
+      245 -    # Sort largest first, then most recent.                   
+      246 -    clusters.sort(key=lambda c: (-len(c), -max((_ts(x["updated
+          -_at"]) for x in c), default=0)))                              
+      245 +    # Sort smallest first (tight 2-5 ticket clusters are the a
+          +ctionable dupes;                                              
+      246 +    # 30+ ticket clusters are usually templated recurring work
+          +). Within same                                                
+      247 +    # size, most-recently-updated cluster first.              
+      248 +    clusters.sort(key=lambda c: (len(c), -max((_ts(x["updated_
+          +at"]) for x in c), default=0)))                               
+      249      for c in clusters:
+      250          c.sort(key=lambda f: f["updated_at"] or "", reverse=Tr
+           ue)
+      251      return clusters
+
+⏺ Now truncate the display of huge clusters in the renderer.
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 4 lines, removed 1 line
+      332                  + (f" · orgs: {', '.join(orgs)}" if orgs else 
+           "")
+      333              )
+      334              lines.append("")
+      335 -            for f in cluster:                                 
+      335 +            shown = cluster[:MAX_TICKETS_PER_CLUSTER_DISPLAY] 
+      336 +            for f in shown:                                   
+      337                  updated = (f["updated_at"] or "")[:10]
+      338                  lines.append(
+      339                      f"- **#{f['tid']}** [{f['priority']}/{f['s
+           tatus']}] "
+      340                      f"({f['org'] or '?'}, updated {updated}) —
+            {f['subject']}"
+      341                  )
+      342 +            if len(cluster) > len(shown):                     
+      343 +                lines.append(f"- _…{len(cluster) - len(shown)}
+          + more_")                                                      
+      344              lines.append("")
+      345  
+      346      # Section 2 — solved <-> solved clusters -----------------
+           ------------
+
+⏺ Update(zd_similar.py)
+  ⎿  Added 4 lines, removed 1 line
+      357                  + (f" · orgs: {', '.join(orgs)}" if orgs else 
+           "")
+      358              )
+      359              lines.append("")
+      360 -            for f in cluster:                                 
+      360 +            shown = cluster[:MAX_TICKETS_PER_CLUSTER_DISPLAY] 
+      361 +            for f in shown:                                   
+      362                  close = (f["updated_at"] or "")[:10]
+      363                  lines.append(
+      364                      f"- **#{f['tid']}** [{f['priority']}/{f['s
+           tatus']}] "
+      365                      f"({f['org'] or '?'}, closed {close}) — {f
+           ['subject']}"
+      366                  )
+      367 +            if len(cluster) > len(shown):                     
+      368 +                lines.append(f"- _…{len(cluster) - len(shown)}
+          + more_")                                                      
+      369              lines.append("")
+      370  
+      371      # Section 3 — open ticket -> solved matches --------------
+           ------------
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All four tuning changes are in. Since this only affects zd_similar.py (offline
+   — reads existing data/tickets/ and data/solved/, no API calls), you just need
+   to re-run the last step:
+
+  cd /Users/lironstroh/github/ZDTickets
+  source .venv/bin/activate
+  python zd_similar.py
+
+  What to expect:
+  - Open dup clusters — should shrink or drop cluster 2 (the false-positive
+  Hadas trio) since defect / alerts / page / savings are now stopwords. Cluster
+  1 (the metric-tile trio) has enough specific vocabulary — should survive.
+  - Solved clusters — the 91-ticket Shell "Standby Support" and 72-ticket ENGIE
+  "MEP PROD tag" giants should shrink dramatically (or split up) since their
+  template vocabulary is now stopwords. Small tight clusters (2-5 tickets)
+  appear at the top now.
+  - Open with match — should increase from 7 (0.25 threshold) to somewhere in
+  the mid-teens (0.20 threshold), assuming the stopword change doesn't strip too
+   much signal.
+
+  Paste the new summary line + a couple of the top-listed clusters when it's
+  done. Also — did zd_pull_solved.py print the WARNING: Zendesk Search returned 
+  >=1000 results line earlier? If so we're missing older solved tickets and
+  might want the /incremental/tickets.json upgrade next.
+
+✻ Churned for 2m 42s
+
+※ recap: Goal: find repeating/similar Zendesk tickets across your solved history. Just tuned zd_similar.py (stopwords, small-first sort, truncation, 0.20 threshold); next action is rerun `python zd_similar.py` and paste the new summary.
+
+❯ Wrote similar.md                                                              
+    Open tickets       : 44                                                     
+    Solved history     : 972                                                    
+    Open dup clusters  : 2                                                      
+    Solved clusters    : 61                                                     
+    Open with match    : 8                                                      
+
+⏺ The counts alone are ambiguous — need to see the shape. Let me peek.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Big improvement. Small tight clusters are now at the top; the templated giants
+   got pushed to the bottom.
+
+  What surfaced first (actionable)
+
+  - Solved Cluster 1 — #37098 vs #37073 (both BH): "Item Savings Opportunity
+  sets to 0" after accept/reject POL. Both solved within a day of each other
+  last week. Genuine near-duplicate — probably worth checking if the fix on one
+  covers the other.
+  - Solved Cluster 3 — #36398 vs #36395 (Shell CVREL): "Alerts are coming in
+  Manual mode of control valve" filed 3 months apart. Real recurring bug — worth
+   checking whether the March fix actually held or the second filing is a
+  regression.
+  - Solved Cluster 2 — NYPA "removal of EO88 Account" — recurring cleanup task,
+  informational.
+
+  Cluster size distribution (was: buried; now: fixed)
+
+  ┌────────────────────────┬───────┐
+  │          Size          │ Count │
+  ├────────────────────────┼───────┤
+  │ 2 tickets              │ 33    │
+  ├────────────────────────┼───────┤
+  │ 3 tickets              │ 16    │
+  ├────────────────────────┼───────┤
+  │ 4-5                    │ 7     │
+  ├────────────────────────┼───────┤
+  │ 6-11                   │ 3     │
+  ├────────────────────────┼───────┤
+  │ 72 (ENGIE tag)         │ 1     │
+  ├────────────────────────┼───────┤
+  │ 91 (Shell SRS/Standby) │ 1     │
+  └────────────────────────┴───────┘
+
+  Small actionable clusters (33 pairs, 16 triples) are what you want to scan.
+  The two giants are still there but at the very bottom — you can ignore them or
+   add them to a stopword-heavy "ignore" list later if they annoy you.
+
+  Still off
+
+  - Open dup cluster 2 (Hadas trio) — still a false positive. Even without
+  defect/alerts/page/savings, they share cost / local / value / column / grid.
+  Killing more would risk stripping real signal. Options: (a) accept it as
+  noise, (b) manually blacklist the specific tid combo, (c) tighten
+  MIN_JACCARD_CLUSTER from 0.40 → 0.45 (would drop some real small clusters
+  too).
+  - Open with match: 8 — barely moved from 7 despite lowering threshold.
+  Suggests your current open queue (mostly the June 2026 BHSO defect flood) is
+  genuinely different from what you've solved before. Not a tuning problem —
+  real signal.
+
+  Suggested next moves
+
+⏺ User answered Claude's questions:
+  ⎿  · What next? → stop
+
+⏺ Stopping here.
+
+✻ Sautéed for 54s
+
+※ recap: You're building a similar-ticket finder for your Zendesk queue; the new `zd_pull_solved.py` + `zd_similar.py` scripts are working and tuned. Next: pick one of the four dig-in options from the last question, or move on to something else.
+
+❯ Where I can view the results? I want to test a tool to find similar tickets.  
+  Can you suggest which tickets I should test?                                  
+
+⏺ Where to view
+
+  Open the file in the repo root:
+
+  /Users/lironstroh/github/ZDTickets/similar.md
+
+  Any Markdown viewer works — VS Code, bat, glow, GitHub preview, etc.
+
+  Good test cases from what we surfaced
+
+  Pick from these — each is a known-good pair/group where a working similarity
+  tool should return the other members when you query one:
+
+  Test #: 1 (easiest)
+  Query with: #36395 (Shell, closed 2026-03-10) — <CVREL> Alerts are coming in 
+    Manual mode of control valve in C3.AI
+  Should find: #36398 (same subject, closed 2026-06-07)
+  Why it's a good test: Near-identical subject, same customer, 3 months apart.
+    Any similarity tool worth its salt should nail this. Also tests regression 
+    detection — same bug filed twice.
+  ────────────────────────────────────────
+  Test #: 2
+  Query with: #37098 (BH, closed 2026-07-01) — [Defect] Alerts Savings Page: 
+  When
+     Purchase Requisition is actioned... Item Savings Opportunity sets  to 0
+  Should find: #37073 (BH, closed 2026-06-30) — Item Savings Opportunity sets to
+   
+    0 on Alert
+  Why it's a good test: Different wording, same underlying bug, closed 24h
+  apart.
+    Tests paraphrase / near-duplicate.
+  ────────────────────────────────────────
+  Test #: 3
+  Query with: #36892 (NYPA, closed 2026-06-17) — C3 QA - removal of EO88 Account
+   
+    - Troopers
+  Should find: #35701 (NYPA, closed 2025-09-24) — C3 QA - removal of EO88 
+    Accounts/SA/SP/SASP/Billdetails - DOT
+  Why it's a good test: Same customer, ~9 months apart, recurring cleanup task
+    with different asset specifics. Tests template/task  recurrence with
+  variable
+     slots.
+  ────────────────────────────────────────
+  Test #: 4 (currently open — highest value)
+  Query with: #37118 (BH, open) — Alerts page: When I set alert back to active 
+    from accepted - alerts metric tiles do not update back to original  values
+  Should find: #37129 + #37130 (both BH, pending — same-day filings about
+    reject/reactivate metric-tile bugs)
+  Why it's a good test: Three currently-open tickets that likely describe the
+    same defect. Tests duplicate detection on live queue — the real business use
+
+    case.
+  ────────────────────────────────────────
+  Test #: 5 (harder / cross-customer)
+  Query with: Something Shell CE-REL — e.g. #36953 Back dated alert (delayed 
+    alert sync)... Mars ZAN-701
+  Should find: See if it finds anything from other customers or older Shell
+  CEREL
+    tickets
+  Why it's a good test: Tests cross-customer pattern-finding. The tool passes if
+
+    it surfaces same-symptom-different-asset tickets from your solved history.
+
+  Suggested test order: 1 → 2 → 4 → 3 → 5. Ramp from obvious to hard.
+
+  If you tell me which tool you're testing (external service, internal
+  prototype, a UI feature, etc.), I can tailor the picks — e.g., pick ones with
+  rich comment threads if the tool uses full content, or ones with sparse
+  subjects if it needs to work on titles alone.
+
+✻ Crunched for 32s
+
+❯ A different question. Do you know on which tickets I worked this week?        
+  Read 1 file (ctrl+o to expand)
+
+⏺ Data was last pulled 2026-07-02 15:15 — so anything you did today isn't in it.
+   Scanning what we have for the Mon–Thu window.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ 36 tickets commented on Mon–Thu (data cutoff: 2026-07-02 15:15, so today's
+  activity isn't included).
+
+  By day
+
+  ┌───────┬───────┬─────────────────────────────────────────────────────────┐
+  │  Day  │ Count │                       Highlights                        │
+  ├───────┼───────┼─────────────────────────────────────────────────────────┤
+  │ Mon   │       │ Kicked off the CVREL Shell trio (#37075, #37100,        │
+  │ 06-29 │ 6     │ #37103) and closed out the first BHSO cluster           │
+  │       │       │ (#37072-#37074).                                        │
+  ├───────┼───────┼─────────────────────────────────────────────────────────┤
+  │       │       │ Heavy BH day — bulk-actioned the entire BHSO/BHIOAPPDEV │
+  │ Tue   │ 22    │  wave (#37092-#37098, #37101, #37115-#37122, #37125,    │
+  │ 06-30 │       │ #37126) plus the metric-tile trio (#37118, #37129,      │
+  │       │       │ #37130) and #37123 (Carpenter).                         │
+  ├───────┼───────┼─────────────────────────────────────────────────────────┤
+  │       │       │ Follow-ups on the acks: #36806 (CONED closure), #36604  │
+  │ Wed   │ 7     │ (CONED status), #36919 (Duke Bank name), #36939 (BH LNG │
+  │ 07-01 │       │  CPU), #37131/#37132 (final BHSO), and #37046 close     │
+  │       │       │ loop.                                                   │
+  ├───────┼───────┼─────────────────────────────────────────────────────────┤
+  │ Thu   │ 1     │ #37059 (Shell sensor correlation) — only one comment,   │
+  │ 07-02 │       │ quiet day.                                              │
+  └───────┴───────┴─────────────────────────────────────────────────────────┘
+
+  By customer
+
+  ┌────────────┬─────────┬──────────────────────────────────────────────────┐
+  │  Customer  │ Tickets │                      Notes                       │
+  ├────────────┼─────────┼──────────────────────────────────────────────────┤
+  │ Baker      │ 27      │ Overwhelming majority. Most driven by the Tue    │
+  │ Hughes     │         │ cleanup pass.                                    │
+  ├────────────┼─────────┼──────────────────────────────────────────────────┤
+  │ Shell      │ 5       │ #37059, #37075, #37100, #37103, #37133 (Splunk   │
+  │            │         │ reset) — all CVREL + one op.                     │
+  ├────────────┼─────────┼──────────────────────────────────────────────────┤
+  │ Con Edison │ 2       │ #36604, #36806.                                  │
+  ├────────────┼─────────┼──────────────────────────────────────────────────┤
+  │ Duke       │ 1       │ #36919.                                          │
+  ├────────────┼─────────┼──────────────────────────────────────────────────┤
+  │ Carpenter  │ 1       │ #37123 — tag-in-comments issue.                  │
+  └────────────┴─────────┴──────────────────────────────────────────────────┘
+
+  The big pattern
+
+  Tuesday was your sweep day. 22 tickets touched in one day — that's what
+  cleared the BHSO wave (the batch that went from ~14 unassigned Jiras on 06-30
+  down to 2 by 07-01 in the triage briefs). All 16 of the BHSO/BHIOAPPDEV
+  Jira-filed tickets got a PUB×2 (probably: "filed as BHSO-2228, we'll track
+  from there" + a closing note) and moved to solved.
+
+  Highest-signal tickets you touched (worth remembering)
+
+  - #36939 — 4 comments (1 public + 3 internal) — deepest engagement, ongoing
+  coordination with Qing Shao on QE LNG CPU
+  - #37059 — most recent activity (Thu), Shell sensor correlation, only 2
+  comments — likely still your open thread
+  - #37123 — Carpenter, 4 comments (3 pub + 1 int) — atypical customer, got real
+   conversation
+
+  Want me to break down what you actually said on any of these, or refresh the
+  data first so today (07-03) shows up?
+
+✻ Sautéed for 1m 0s
+
+※ recap: Goal is tuning your Zendesk triage tooling and finding recurring/similar tickets across your queue and solved history. Right now we've just built and tuned zd_similar.py; next action is to pick which of the surfaced similarity findings you want to dig into.
