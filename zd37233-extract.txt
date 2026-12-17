@@ -1,0 +1,75 @@
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+#37233 C3.ai Okta
+Submitted
+July 14, 2026 at 11:53 AM
+Received via
+Web form
+Requester
+Timo Rosenkranz <timo.rosenkranz@flex.com>
+Status category
+Solved
+Ticket status
+Solved
+Type
+Incident
+Priority
+Normal
+Group
+DSE
+Assignee
+Liron Stroh
+Request Type
+Access Request
+Product
+C3 AI Suite
+Environment URL
+https://staffingoptimizer.c3.ai/index.html#/schedules
+JIRA ID
+OP-63971
+JIRA Ticket Status
+Open
+Action Owner
+Support
+Hello,
+I have a new phone and would like to set up my Okta Verify authentication on the new device.
+Unfortunately, I am unable to migrate my Okta account from my old phone because the FastPass feature
+has not been enabled by the administrator. As a result, the standard migration process is not available to
+me.
+Could you please assist me in setting up Okta Verify on my new mobile phone and re-establishing my
+authentication access?
+Thank you in advance for your support.
+Kind regards,
+Timo Rosenkranz
+Hello Timo,
+We have received your ticket. We will investigate this and get back to you as soon as possible.
+Liron
+Hi Timo,
+The C3 OPS team has reset the phone.  Can you please re-enrol your new phone?
+Thank you,
+Liron Stroh
+Hi Liron,
+Many thanks for your support…this is completed.
+Mit freundlichen Grüßen, best regards
+Timo Rosenkranz
+Timo RosenkranzJuly 14, 2026 at 11:53 AM
+Liron StrohJuly 14, 2026 at 12:10 PM
+Liron StrohJuly 15, 2026 at 10:33 AM
+Timo RosenkranzJuly 15, 2026 at 9:06 PM
+16/07/2026, 15:46 #37233 - C3.ai Okta
+about:blank 1/2
+He/Him/His
+Director Global Engineering Operation & Process Management
+Flex Automotive GmbH
+Arthur-B.-Modine-Str. 1
+70794 Filderstadt, Germany
+Direct: : +49 711 80669-491
+Mobil: +49 174 741 5275
+E-mail: timo.rosenkranz@flex.com
+HRB 749963 Amtsgericht/Registergericht Stuttgart
+General Manager/Geschäftsführer:  Robert Michael McCafferty, Matthias Lutz, Markus Dürr
+Tax-Number/Steuernummer: 99063 / 15467 Finanzamt Stuttgart für Körperschaften
+VAT-ID/USt-Id. Nr.: DE 277 029 798      DUNS 31-263-4270
+Support software by Zendesk
+16/07/2026, 15:46 #37233 - C3.ai Okta
+about:blank 2/2

@@ -1,0 +1,22 @@
+{
+  "project": "BHSO",
+  "parent": "BHSO-2130",
+  "issue_type": "Bug",
+  "labels": ["jira_escalated"],
+  "priority_map": {
+    "urgent": "P0",
+    "high": "P1",
+    "normal": "P2",
+    "low": "P3"
+  },
+  "priority_ids": {
+    "P0": "1",
+    "P1": "2",
+    "P2": "3",
+    "P3": "4",
+    "P4": "5"
+  },
+  "link_back_to_zendesk": true,
+  "link_jira_app": true,
+  "upload_attachments": true
+}

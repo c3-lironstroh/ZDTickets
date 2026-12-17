@@ -1,0 +1,214 @@
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+#37059 [CV-REL] || INC14976107 ||Sensor correlation jobs get
+failed in C3.AI
+Submitted
+June 24, 2026 at 12:53 PM
+Received via
+Mail
+Requester
+B Seereddy <b.seereddy@shell.com>
+CCs
+Gx-sbobng-asset-som-c3app-applicationsupport <gx-sbobng-asset-som-c3app-
+applicationsupport@shell.com>
+Status category
+Solved
+Ticket status
+Solved
+Type
+Incident
+Priority
+Normal
+Group
+DSE
+Assignee
+Liron Stroh
+Request Type
+Configuration
+Product
+C3 AI Suite
+JIRA ID
+SHEL-5843
+JIRA Ticket Status
+Open
+Action Owner
+COE/DM
+Hi Team,
+Good Day!
+Please be informed that there appears to be an issue where sensor correlation jobs get failed
+in C3.AI
+.
+We have analyzed the issue and observed that it appears to be a configuration-related
+problem. Specifically, certain units (e.g., PSIG) are not available in the C3 database, which is
+causing the failures.
+Could you please review this from your end and advise on how we can proceed? Kindly let us
+know if we can add these units from our end (share the required queries or steps), or if this
+needs to be handled by your team.
+Thanks and Regards,
+Swetha Seereddy [SMART Support Team]
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about
+me to my manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live
+agents via Sunny”
+B SeereddyJune 24, 2026 at 12:53 PM
+16/07/2026, 14:56 #37059 - [CV-REL] || INC14976107 ||Sensor correlation jobs get failed in C3.AI
+about:blank 1/5
+Hello B,
+We have received your ticket. We will investigate this and get back to you as soon as possible.
+To help us investigate, could you please share:
+- Any specific error messages, stack traces, or logs you encountered
+- Can you provide the full job IDs that are failing? It is hard to extract the data from the screenshot.
+- Is the issue on the Prod CE application?
+Liron
+Hi Swetha,
+Do you have any updates on this one?
+Thank you,
+Liron Stroh
+Attached is the error message. The issue is occurring in the CV Prod application.
+Please find the Job IDs below for your reference:
+• CA:SNA:KFZT9118
+• CA:SNA:KPT9426
+• CA:SNA:KP096
+• CA:SNA:KFZT9006
+This issue is currently impacting the CV Prod application.
+Please find the workflow ID : ReliabilityRisk_SensorAssociation___50749715-5517-468b-bd80-
+dc8dbb01cbb9_2a0bddbc-159c-4456-812d-ef8cc3406293
+Weʼve attached the log file related to the error encountered. We kindly request that you prioritize this
+issue, as we are observing a high number of sensor correlation job failures caused by the same error.
+Kindly let us know if any additional information is required.
+https://support.c3.ai/attachments/token/mfTauN34TY50cC0Pe93gWuKA7/?name=PSIG+unit.docx
+Liron Stroh: ZD 37059 - [CV-REL] || INC14976107 || Sensor correlation jobs get... | Customer issues
+Hi Swetha and Amardeep,
+The unit was missing in CVREL, while it is present in datalake.
+I have added the missing unit. 
+Can you please rerun the job and let us know if there are any issues?
+Thank you,
+Liron Stroh
+Liron StrohJune 24, 2026 at 12:59 PM
+Liron StrohJune 26, 2026 at 11:39 AM
+Amardeep VetsaJune 30, 2026 at 8:35 AM
+Liron StrohJune 30, 2026 at 11:42 AM Internal note
+Liron StrohJuly 2, 2026 at 9:54 AM
+Nitisha ViswanadhaJuly 2, 2026 at 6:41 PM
+16/07/2026, 14:56 #37059 - [CV-REL] || INC14976107 ||Sensor correlation jobs get failed in C3.AI
+about:blank 2/5
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+Hello Team,
+Thanks for the update.
+Can you also please check and add MBBL/D as we are seeing few jobs are failing with that
+unit missing too.
+Below is the error msg.
+Could not find definition for unit MBBL/D in database
+Please let us know once added I can check with team and rerun the failed jobs.
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Hi Nitisha,
+I have added the unit. Can you please try to rerun the jobs?
+Please let us know if you have any questions.
+Thank you,
+Liron Stroh
+Hello Liron,
+Thanks for quick action on this. I am requesting TAS Team to rerun the jobs. We will keep you
+posted.
+Can we also know how can we add the missing units? Are there any queries that you follow?
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Liron StrohJuly 2, 2026 at 7:03 PM
+Nitisha ViswanadhaJuly 3, 2026 at 6:03 AM
+Liron StrohJuly 3, 2026 at 9:09 AM
+16/07/2026, 14:56 #37059 - [CV-REL] || INC14976107 ||Sensor correlation jobs get failed in C3.AI
+about:blank 3/5
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+Hi Nitisha,
+In these cases, I first check the datalake application to see if the missing units are available there with
+the command:
+ c3Grid(Unit.fetch())
+I found the missing units there and created the same unit objects in CVREL, for example:
+Unit.make({
+    id: "MBBL/D",
+    name: "MBBL/D",
+    symbol: "MBBL/D",
+    concept: "flow rate"
+}).merge()
+And confirmed the new units by running c3Grid(Unit.fetch()) again.
+Please let me know if you have any questions or concerns.
+Thank you,
+Liron Stroh
+Hello Liron,
+Thanks for the queries.
+Just need few clarifications:
+1. Can we update any missing units from the SOM side going forward?
+2. This unit addition is not asset-specific, correct? Could you please confirm?
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Hi Nitisha,
+The units are not asset-specific.
+I am checking with the team and will update you on adding more units.
+Thank you,
+Liron Stroh
+Nitisha ViswanadhaJuly 6, 2026 at 12:44 PM
+Liron StrohJuly 6, 2026 at 2:38 PM
+16/07/2026, 14:56 #37059 - [CV-REL] || INC14976107 ||Sensor correlation jobs get failed in C3.AI
+about:blank 4/5
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+Hello Liron,
+Thanks for the clarification.
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Hi Nitisha,
+The team updated that you can add any units you see fit. When onboarding new Sensors/Assets you
+should verify the attached units exist in CV.
+After adding the units, you can recover the workflow with 
+Workflow.Run.forId(<id>).recover()
+Please let me know if you have any questions or concerns.
+Thank you,
+Liron Stroh
+Thanks for the update Liron,
+Please proceed to close the ticket.
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Support software by Zendesk
+Nitisha ViswanadhaJuly 6, 2026 at 5:50 PM
+Liron StrohJuly 16, 2026 at 10:24 AM
+Nitisha ViswanadhaJuly 16, 2026 at 10:28 AM
+16/07/2026, 14:56 #37059 - [CV-REL] || INC14976107 ||Sensor correlation jobs get failed in C3.AI
+about:blank 5/5

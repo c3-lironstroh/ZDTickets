@@ -1,0 +1,231 @@
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+#37100 CVREL: Long running Model config Job from 10/08/2025.
+Submitted
+June 26, 2026 at 2:26 PM
+Received via
+Mail
+Requester
+Nitisha Viswanadha <viswanadha.nitisha@shell.com>
+CCs
+Gx-sbobng-asset-som-c3app-applicationsupport <gx-sbobng-asset-som-c3app-
+applicationsupport@shell.com>
+Status category
+Solved
+Ticket status
+Solved
+Type
+Incident
+Priority
+Normal
+Group
+DSE
+Assignee
+Liron Stroh
+Request Type
+Configuration
+Product
+C3 AI Suite
+Action Owner
+Support
+Hello team,
+Please be informed that the below model configuration job has been running for an unusually
+long duration, specifically since 10th August 2025.
+Workflow id: ae529eec-113e-4dbb-a824-af9cbcd7f360_72ebc017-25f4-4302-b011-
+e2df0099aef0
+Additionally, we are unable to retrieve or access the workflow details from the console, which
+is preventing us from analysing the current state and progress of the job.
+Could you please assist us in understanding the possible reasons for this prolonged
+execution? It would be helpful to know if there are any known issues, backend delays, or
+configuration-related concerns that might be causing this behavior.
+Furthermore, we would like to check if there are any recommended steps or alternative
+methods to safely cancel or terminate this job, considering that the console does not provide
+sufficient visibility or control options at the moment.
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Nitisha ViswanadhaJune 26, 2026 at 2:26 PM
+16/07/2026, 15:14 #37100 - CVREL: Long running Model conﬁg Job from 10/08/2025.
+about:blank 1/6
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+Hello Nitisha,
+We have received your ticket. We will investigate this and get back to you as soon as possible.
+Liron
+Hi Nitisha,
+The workflow details are kept on the platform for seven days. Therefore, the workflow from August 10th
+is not available.
+I will check with the team if you need to cancel the job or just start a new one.
+Thank you,
+Liron Stroh
+Liron Stroh: ZD 37100 - CVREL: Long running Model config Job from 10/08/2025. | Customer issues
+Hello team,
+Can you please update us on the queries that can be used to cancel the long running jobs?
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Hi Nitisha,
+Can you please try running   ModelConfigRun.forId(<job id>).cancelJob()
+Please let me know if you have any questions or concerns.
+Thank you,
+Liron Stroh
+Liron StrohJune 26, 2026 at 2:35 PM
+Liron StrohJune 29, 2026 at 1:09 PM
+Liron StrohJune 29, 2026 at 2:09 PM Internal note
+Nitisha ViswanadhaJuly 1, 2026 at 1:27 PM
+Liron StrohJuly 3, 2026 at 9:49 AM
+Nitisha ViswanadhaJuly 3, 2026 at 11:34 AM
+16/07/2026, 15:14 #37100 - CVREL: Long running Model conﬁg Job from 10/08/2025.
+about:blank 2/6
+Hello Liron,
+We are facing the below error while trying to cancel the job.
+ModelConfigRun.forId("ae529eec-113e-4dbb-a824-af9cbcd7f360_72ebc017-25f4-4302-
+b011-e2df0099aef0")
+Could this be due to the workflow ID no longer being available, as workflow records are
+deleted after 7 days?
+If that is the case, could you please advise on the next steps that can be taken?
+We would appreciate your guidance on how to proceed. Thank you.
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Hello Liron,
+Can you please provide an update on above query.
+Please let us know if there are any other ways of canceling the job.
+Hi Nitisha,
+I cancelled the job. Since this is a very old Job, the workflow is not available.
+Can you please confirm?
+Thank you,
+Liron Stroh
+Nitisha ViswanadhaJuly 6, 2026 at 12:54 PM
+Liron StrohJuly 6, 2026 at 2:37 PM
+16/07/2026, 15:14 #37100 - CVREL: Long running Model conﬁg Job from 10/08/2025.
+about:blank 3/6
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+https://support.c3.ai/attachments/token/Y6vyxW6P2gqTF2s2bvK5NN6ky/?name=Screenshot+2026-
+07-06+at+14.36.35.png
+I used :
+ModelConfigRun.forId('<your-id>').get()
+  .withField('status', ReliabilityOrchestrator.RunStatus.FAILED)
+  .merge();
+For jobs with an active workflow ( they get removed after 7 days) :
+ 1. Diagnose first — confirm it really failed and see why:
+var modelConfigId = '<your-id>';
+var modelConfig = ModelConfigRun.forId(modelConfigId).get('trainingJobRun, workflowRun, 
+status, errorMessage');
+console.log('status:', modelConfig.status, '| errorMessage:', modelConfig.errorMessage);
+if (modelConfig.workflowRun) {
+  var wf = Workflow.Run.forId(modelConfig.workflowRun.id);
+  console.log('workflowRun status:', wf.runStatus && wf.runStatus.status);
+  console.log(wf.summary().collect());   // runbook: confirm first vertex stuck in 
+"initial"
+}
+2. Cancel it = mark the run FAILED (the runbook uses this same 
+withField('status','FAILED').merge() pattern for the sibling correlation-job case):
+ModelConfigRun.forId('<your-id>').get()
+  .withField('status', ReliabilityOrchestrator.RunStatus.FAILED)
+  .merge();
+That alone clears the "running" display in the UI.
+Hello Liron,
+Yes, I see the job if cancelled now. But can you please confirm how did you do this. Is it from
+backend code?
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Liron StrohJuly 6, 2026 at 2:40 PM Internal note
+Nitisha ViswanadhaJuly 6, 2026 at 5:54 PM
+16/07/2026, 15:14 #37100 - CVREL: Long running Model conﬁg Job from 10/08/2025.
+about:blank 4/6
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+Hi Nitisha,
+As you know, workflows are kept on the platform for 7 days. This job was more than 7 days old, so it is no
+longer running.
+In this case, I used the command below. However, please don't run it on jobs with available workflows
+before checking the workflow status.
+ModelConfigRun.forId('<your-id>').get()
+  .withField('status', ReliabilityOrchestrator.RunStatus.FAILED)
+  .merge();
+Please let me know if you have any questions or concerns.
+Thank you,
+Liron Stroh
+Hello Liron,
+Thanks for the update.
+From my understanding, we need to run the below-mentioned query only when a job has
+been running for more than 7 days and does not have an associated workflow. Is that correct?
+Also, if this scenario occurs, can the SOM team run the query themselves, or is the only
+option to reach out to the C3 team for assistance?
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Hi Nitisha,
+Yes, after 7 days, you can run the command if you still see jobs running.
+If the workflow is active, you can use the following command to check the workflow status:
+var modelConfigId = '<your-id>';
+var modelConfig = ModelConfigRun.forId(modelConfigId).get('trainingJobRun, workflowRun, 
+status, errorMessage');
+console.log('status:', modelConfig.status, '| errorMessage:', modelConfig.errorMessage);
+if (modelConfig.workflowRun) {
+Liron StrohJuly 7, 2026 at 8:32 AM
+Nitisha ViswanadhaJuly 7, 2026 at 9:01 AM
+Liron StrohJuly 7, 2026 at 11:26 AM
+16/07/2026, 15:14 #37100 - CVREL: Long running Model conﬁg Job from 10/08/2025.
+about:blank 5/6
+EXTERNAL EMAIL: This email originated outside of our organization. Do not click links or open attachments unless
+you recognize the sender and know the content is safe.
+  var wf = Workflow.Run.forId(modelConfig.workflowRun.id);
+  console.log('workflowRun status:', wf.runStatus && wf.runStatus.status);
+  console.log(wf.summary().collect());   // runbook: confirm first vertex stuck in 
+"initial"
+}
+Please let me know if you have any questions.
+Thank you,
+Liron Stroh
+Hi Nitisha,
+I am closing the ticket now.
+If there is anything else you need help with, feel free to open a new ticket or contact us.
+Best wishes,
+Liron Stroh
+Hello,
+Thanks for the update.
+Please proceed to close the ticket.
+Thanks and Regards,
+Nitisha Viswanadha 
+SMART Support Team
+Contractor to Shell (Accenture)
+Line Manager : Vinay Prasanth
+Tell me how I am doing to my line manager / Please share any feedback you have about me to my
+manager.
+“Need help? Chat with Sunny 24/7 for instant support, or connect with our live agents via Sunny”
+Support software by Zendesk
+Liron StrohJuly 16, 2026 at 10:25 AM
+Nitisha ViswanadhaJuly 16, 2026 at 10:29 AM
+16/07/2026, 15:14 #37100 - CVREL: Long running Model conﬁg Job from 10/08/2025.
+about:blank 6/6

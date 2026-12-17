@@ -1,0 +1,14 @@
+---
+description: Personal TTR / time-to-resolution AI-improvement metrics for Show or performance narratives. Use when discussing TTR, Show improvement, AI-assisted workflow impact, or resolution-time trends.
+alwaysApply: false
+---
+
+# TTR AI-improvement metrics
+
+Canonical numbers and draft copy live in [docs/ttr-ai-improvement.md](docs/ttr-ai-improvement.md).
+
+When the user asks about Show / TTR / AI-assisted improvement:
+
+1. Read that doc first and reuse its headline (May–Jul vs Feb–Apr) unless they ask for a different window.
+2. Do not invent new percentages — refresh from Zendesk metrics if the snapshot is stale.
+3. Keep the caveats (April dip, BH UAT cluster, sample size) when drafting external-facing copy.
