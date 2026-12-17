@@ -1,0 +1,14 @@
+{
+  "jira_followup_days": 3,
+  "pending_nudge_days": 3,
+  "pending_close_days": 7,
+  "close_quiet_days": 1,
+  "cooldown_days": 3,
+  "skip_default_days": 3,
+  "templates": {
+    "jira_followup": "Hi {assignee_tag}, following up on {key} (linked to Zendesk #{tid}, {org}). There has been no update on this issue for {days} days. Could you share a status update or an ETA, or tell us what is blocking it? Thanks.",
+    "jira_followup_unassigned": "Hi team, following up on {key} (linked to Zendesk #{tid}, {org}). There has been no update on this issue for {days} days. Could you share a status update or an ETA, or tell us what is blocking it? Thanks.",
+    "zd_nudge": "Hi {name},\n\nFollowing up on my last message. Could you let us know whether this is still an issue for you, or send the extra details we asked for? We will keep this ticket open for now.\n\nThanks",
+    "zd_close": "Hi {name},\n\nWe have not heard back on this ticket for over a week, so we are closing it for now. If you still need help, reply to this email and we will reopen the ticket.\n\nThanks"
+  }
+}

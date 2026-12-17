@@ -110,6 +110,7 @@ Latest-only JSON on disk, overwritten each run (no history):
 - `data/snapshots/YYYY-MM-DD/` — dated queue index from each refresh
   (`manifest.json` + copy of `triage.md`). Kept 28 days; used by `zd_weekly.py`.
 - `weekly.md`               — output of `zd_weekly.py` (weekly look-back).
+- `data/actions/` — output of `zd_actions.py` (queue, status cards, seen/sent/skipped/drafts state).
 - `data/activity/<sat>_to_<fri>/` — output of `zd_activity_pull.py` (events +
   touched ZD/Jira blobs for one Sat→Fri week).
 - `activity-<sat>_to_<fri>.md` — timesheet report from `zd_activity.py`.
@@ -406,6 +407,31 @@ caveats, draft copy): `docs/ttr-ai-improvement.md`. Cursor rule
 `.cursor/rules/ttr-ai-improvement.mdc` points agents at that file for Show /
 performance narratives. Refresh numbers from Zendesk metrics before inventing
 new claims.
+
+## ZD actions queue + approval UI (`zd_actions.py`, `zd_ui.py`) — separate from daily flow
+
+Skill: `zd-actions`. Reads the local blobs from the daily refresh. Nothing is
+sent unless Liron approves that exact item.
+
+- **Jira follow-up:** linked Jira not Done, no Jira update for 3+ days → Jira comment asking for a status update or ETA. Cooldown 3 days per key. The assignee is tagged as a real Jira @-mention (`Hi @Name,`); unassigned issues get `Hi team,` and an "Unassigned" badge. In the UI, a "Tag someone" box searches people who can see the issue (`GET /api/jira-users`, Jira `user/viewissue/search`). A tag only counts while its `@Name` stays in the text.
+- **ZD pending nudge:** ZD `pending`, customer has not replied, our last public reply 3+ days ago → public follow-up, status stays pending.
+- **ZD pending close:** ZD `pending` more than 7 days since it started waiting, our last reply at least 1 day ago, customer has not replied → public close note + status `solved`. Zendesk cannot set `closed` through the API, so solved is the closest equivalent.
+- **New activity:** per ticket, anything new in ZD, Jira or Teams since Liron last marked it seen (`data/actions/seen.json`), with a suggested next step. The first run baselines all tickets so nothing shows as new.
+- Config: `zd_actions.json` (thresholds + draft templates).
+- Storage: `data/actions/` (`queue.json`, `cards.json`, `status/<id>.md`, `seen.json`, `sent.json`, `skipped.json`, `drafts.json`). Gitignored with `data/`.
+
+```bash
+source .venv/bin/activate
+python zd_actions.py plan                  # queue (no network)
+python zd_actions.py status                # cards + new activity (no network)
+python zd_actions.py send <action-id> --dry-run   # show the exact request
+python zd_actions.py send <action-id>      # the only write path; re-checks live ticket first
+python zd_ui.py --open                     # http://127.0.0.1:8765 (approval UI)
+```
+
+The UI Status tab is grouped by org with an A-Z / Z-A sort (remembered in the browser).
+
+`send` refuses if the Zendesk ticket or Jira issue changed since the plan (run refresh, then plan). The UI binds to 127.0.0.1 only and needs a per-launch token and a localhost Host header on every write.
 
 ## Roadmap
 1. [done] Pull open tickets assigned to me → JSON on disk (`zd_pull.py`).

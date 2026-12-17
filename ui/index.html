@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZD actions</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec;
+          --blue:#2453d6; --green:#127a3d; --amber:#a55b00; --red:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); padding:12px 20px; display:flex; gap:16px; align-items:center; z-index:2; }
+  header h1 { font-size:16px; margin:0; }
+  header .meta { color:var(--muted); font-size:12px; flex:1; }
+  nav { display:flex; gap:4px; padding:0 20px; background:#fff; border-bottom:1px solid var(--line); }
+  nav button { border:0; background:none; padding:10px 12px; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; font-size:14px; }
+  nav button.active { color:var(--ink); border-bottom-color:var(--blue); font-weight:600; }
+  nav .count { background:#eef2ff; color:var(--blue); border-radius:10px; padding:0 7px; margin-left:4px; font-size:12px; }
+  main { padding:16px 20px 60px; max-width:1100px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:12px; }
+  .card h2 { font-size:15px; margin:0 0 4px; }
+  .card h2 a { color:inherit; text-decoration:none; }
+  .card h2 a:hover { text-decoration:underline; }
+  .muted { color:var(--muted); font-size:12.5px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .badge { font-size:11.5px; padding:1px 7px; border-radius:10px; background:#eef0f3; color:#344054; white-space:nowrap; }
+  .badge.zd { background:#e7f0ff; color:#1e4fb8; } .badge.jira { background:#e8f4ff; color:#0b5394; }
+  .badge.teams { background:#eef0ff; color:#3d3fa8; } .badge.new { background:#fde8e8; color:var(--red); font-weight:600; }
+  .badge.warn { background:#fff4e0; color:var(--amber); } .badge.ok { background:#e6f6ec; color:var(--green); }
+  .item { border-top:1px solid var(--line); padding:8px 0; }
+  .item .text { margin:4px 0; white-space:pre-wrap; }
+  .suggest { color:#1b4d9c; background:#f0f5ff; border-radius:6px; padding:6px 8px; font-size:13px; margin-top:4px; }
+  .suggest b { font-weight:600; }
+  textarea { width:100%; min-height:140px; font:inherit; padding:10px; border:1px solid #cfd4dc; border-radius:6px; resize:vertical; background:#fff; }
+  button.btn { font:inherit; border:1px solid #cfd4dc; background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.btn:hover { background:#f2f4f7; }
+  button.btn.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+  button.btn.primary:hover { background:#1d46b8; }
+  button.btn:disabled { opacity:.5; cursor:default; }
+  a.link { color:var(--blue); text-decoration:none; }
+  a.link:hover { text-decoration:underline; }
+  details summary { cursor:pointer; color:var(--muted); margin-top:8px; }
+  .tagbox { margin-top:8px; }
+  .taginput { font:inherit; padding:5px 8px; width:280px; border:1px solid #cfd4dc; border-radius:6px; }
+  .tagres { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 2px; }
+  .tagres:empty { display:none; }
+  .toolbar { display:flex; gap:14px; align-items:center; margin-bottom:12px; }
+  .toolbar select { font:inherit; padding:4px 8px; border:1px solid #cfd4dc; border-radius:6px; background:#fff; margin-left:6px; }
+  details.org-group { margin-bottom:14px; }
+  details.org-group > summary { display:flex; gap:8px; align-items:center; margin:0 0 8px; padding:8px 12px; background:#eaedf3; border-radius:8px; color:var(--ink); font-weight:600; }
+  details.org-group > summary .org-name { font-size:15px; }
+  .empty { text-align:center; color:var(--muted); padding:40px 0; }
+  .toast { position:fixed; bottom:18px; right:18px; background:#1d2330; color:#fff; padding:10px 14px; border-radius:8px; max-width:520px; display:none; white-space:pre-wrap; }
+  .toast.err { background:var(--red); }
+  pre.log { background:#0f172a; color:#e2e8f0; padding:10px; border-radius:6px; max-height:260px; overflow:auto; font-size:12px; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ZD actions</h1>
+  <div class="meta" id="meta">loading...</div>
+  <button class="btn" id="refreshBtn">Refresh data</button>
+</header>
+<nav id="tabs">
+  <button data-tab="attention">Needs attention <span class="count" id="c-attention">0</span></button>
+  <button data-tab="actions">Actions <span class="count" id="c-actions">0</span></button>
+  <button data-tab="status">Status <span class="count" id="c-status">0</span></button>
+  <button data-tab="sent">Sent <span class="count" id="c-sent">0</span></button>
+</nav>
+<main>
+  <div id="view"></div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOKEN = "__ZD_TOKEN__";
+let S = { actions: [], cards: [], sent: [], skipped: {} };
+let tab = "attention";
+let statusSort = localStorage.getItem("zdStatusSort") === "desc" ? "desc" : "asc";
+let collapsedOrgs = new Set(JSON.parse(localStorage.getItem("zdCollapsedOrgs") || "[]"));
+let draftEdits = {};    // action id -> unsaved textarea text, so a re-render does not lose it
+let mentionState = {};  // action id -> [{accountId, name}] people available to tag
+let tagResults = {};    // action id -> last search results
+let tagTimer = {};
+
+const $ = (sel) => document.querySelector(sel);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const when = (iso) => iso ? new Date(iso).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "";
+const SRC_CLASS = { zendesk: "zd", jira: "jira", teams: "teams" };
+const SRC_LABEL = { zendesk: "ZD", jira: "Jira", teams: "Teams" };
+const TYPE_LABEL = {
+  jira_followup: "Jira follow-up",
+  zd_pending_nudge: "ZD follow-up (stays pending)",
+  zd_pending_close: "ZD close note + solve",
+};
+
+function toast(msg, isErr) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast" + (isErr ? " err" : "");
+  t.style.display = "block";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.style.display = "none"), isErr ? 9000 : 3500);
+}
+
+async function api(path, payload) {
+  const opts = payload === undefined
+    ? { headers: { "X-Token": TOKEN } }
+    : { method: "POST", headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(payload) };
+  const res = await fetch(path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function load() {
+  const data = await api("/api/state");
+  S = data;
+  render();
+}
+
+function absorb(data) {
+  if (data && data.state) S = data.state;
+  render();
+}
+
+function counts() {
+  const attention = S.cards.filter((c) => c.new_activity.length).length;
+  $("#c-attention").textContent = attention;
+  $("#c-actions").textContent = S.actions.length;
+  $("#c-status").textContent = S.cards.length;
+  $("#c-sent").textContent = S.sent.length;
+  $("#meta").textContent =
+    `Queue built ${when(S.queue_generated_at) || "never"} · Status built ${when(S.cards_generated_at) || "never"}`;
+}
+
+function render() {
+  counts();
+  S.actions.forEach((a) => { if (!(a.id in mentionState)) mentionState[a.id] = [...(a.mentions || [])]; });
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  const view = $("#view");
+  if (tab === "attention") view.innerHTML = renderAttention();
+  if (tab === "actions") {
+    view.innerHTML = renderActions();
+    S.actions.forEach((a) => { if (a.jira_key) updateTagLine(a.id); });
+  }
+  if (tab === "status") view.innerHTML = renderStatus();
+  if (tab === "sent") view.innerHTML = renderSent();
+}
+
+function actionsFor(tid) {
+  return S.actions.filter((a) => a.ticket_id === tid);
+}
+
+function renderAttention() {
+  const cards = S.cards.filter((c) => c.new_activity.length);
+  if (!cards.length) return `<div class="empty">Nothing new since you last marked tickets as seen.</div>`;
+  return cards.map((c) => {
+    const bySource = {};
+    c.new_activity.forEach((i) => (bySource[i.source] = (bySource[i.source] || 0) + 1));
+    const badges = Object.entries(bySource).map(([s, n]) =>
+      `<span class="badge new">${n} new ${SRC_LABEL[s]}</span>`).join("");
+    const items = c.new_activity.map((i) => `
+      <div class="item">
+        <div class="row">
+          <span class="badge ${SRC_CLASS[i.source]}">${SRC_LABEL[i.source]}</span>
+          <span class="badge">${esc(i.kind)}</span>
+          ${i.public === false ? '<span class="badge warn">internal</span>' : ""}
+          <span class="muted">${esc(when(i.when))} · ${esc(i.author)}</span>
+        </div>
+        <div class="text">${esc(i.excerpt)}</div>
+        <div class="suggest"><b>Next step:</b> ${esc(i.suggestion)}</div>
+      </div>`).join("");
+    const acts = actionsFor(c.ticket_id);
+    const actBtn = acts.length
+      ? `<button class="btn" onclick="gotoAction('${esc(acts[0].id)}')">Queued: ${esc(TYPE_LABEL[acts[0].type] || acts[0].type)} →</button>`
+      : "";
+    return `
+      <div class="card">
+        <h2><a href="${esc(c.zd_url)}" target="_blank" rel="noopener">#${c.ticket_id} ${esc(c.subject)}</a></h2>
+        <div class="muted">${esc(c.org)} · ${esc(c.zd_status)} · ${esc(c.priority)} · ZD updated ${esc(c.zd_updated_ago)}</div>
+        <div class="row">${badges}</div>
+        ${items}
+        <div class="row">
+          <button class="btn" onclick="markSeen(${c.ticket_id})">Mark seen</button>
+          ${actBtn}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderActions() {
+  if (!S.actions.length) return `<div class="empty">No actions queued. Run refresh, or nothing is due yet.</div>`;
+  return S.actions.map((a) => {
+    return `
+      <div class="card" id="act-${esc(a.id)}">
+        <h2><a href="${esc(a.zd_url)}" target="_blank" rel="noopener">#${a.ticket_id} ${esc(a.subject)}</a></h2>
+        <div class="muted">${esc(a.org)} · ${esc(a.priority)} · ${esc(a.zd_status)} · requester ${esc(a.requester)}</div>
+        <div class="row">
+          <span class="badge">${esc(TYPE_LABEL[a.type] || a.type)}</span>
+          ${a.jira_key ? `<a class="link" href="${esc(a.jira_url)}" target="_blank" rel="noopener">${esc(a.jira_key)}</a>` : ""}
+          ${a.jira_key ? (a.assignee
+            ? `<span class="muted">assignee ${esc(a.assignee.name)}</span>`
+            : `<span class="badge warn">Unassigned</span>`) : ""}
+        </div>
+        <div class="suggest"><b>Why:</b> ${esc(a.reason)}</div>
+        <div style="margin-top:10px"><textarea id="draft-${esc(a.id)}" oninput="draftInput('${esc(a.id)}')" onfocus="this.dataset.touched=1">${esc(draftEdits[a.id] ?? a.draft)}</textarea></div>
+        ${a.jira_key ? `
+        <div class="tagbox">
+          <input id="tag-${esc(a.id)}" class="taginput" placeholder="Tag someone (type 2+ letters)" autocomplete="off" oninput="tagSearch('${esc(a.id)}')">
+          <div class="tagres" id="tagres-${esc(a.id)}"></div>
+          <div class="muted" id="tagline-${esc(a.id)}"></div>
+        </div>` : ""}
+        <div class="row">
+          <button class="btn primary" onclick="approve('${esc(a.id)}')">Approve and send</button>
+          <button class="btn" onclick="saveDraft('${esc(a.id)}')">Save draft</button>
+          <button class="btn" onclick="skip('${esc(a.id)}', 3)">Skip 3 days</button>
+          <button class="btn" onclick="skip('${esc(a.id)}', null, true)">Skip forever</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function statusCard(c) {
+    const flags = (c.flags || []).map((f) => `<span class="badge warn">${esc(f.name)}: ${esc(f.detail)}</span>`).join("");
+    const jira = (c.jira || []).map((j) => j.missing
+      ? `<div class="item muted">${esc(j.key)}: no data on disk</div>`
+      : `<div class="item">
+           <div class="row"><a class="link" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.key)}</a>
+             <span class="badge">${esc(j.status)}</span>
+             ${j.assigned === false ? '<span class="badge warn">Unassigned</span>' : `<span class="muted">${esc(j.assignee)}</span>`}
+             <span class="muted">· updated ${esc(j.updated_ago)}</span></div>
+           <div>${esc(j.summary)}</div>
+           ${j.last_comment ? `<div class="muted">Last comment ${esc(j.last_comment.author)} (${esc(when(j.last_comment.created))}): ${esc(j.last_comment.excerpt)}</div>` : ""}
+         </div>`).join("");
+    const teams = (c.teams || []).map((t) => t.error
+      ? `<div class="item muted">Teams thread: fetch error</div>`
+      : `<div class="item">
+           <div><span class="badge teams">Teams</span> ${esc(t.subject)} <span class="muted">${t.reply_count} replies</span>
+           ${t.resolution_hit ? `<span class="badge ok">mentions "${esc(t.resolution_hit)}"</span>` : ""}</div>
+           ${t.last_reply ? `<div class="muted">Last reply ${esc(t.last_reply.author)} (${esc(when(t.last_reply.created))}): ${esc(t.last_reply.excerpt)}</div>` : ""}
+         </div>`).join("");
+    const recent = (c.zd_recent || []).map((r) => `
+      <div class="item"><div class="muted">${esc(when(r.created))} · ${esc(r.author)} (${esc(r.role || "unknown")}, ${r.public ? "public" : "internal"})</div>
+      <div>${esc(r.excerpt)}</div></div>`).join("");
+    const acts = actionsFor(c.ticket_id).map((a) => `<span class="badge warn">${esc(TYPE_LABEL[a.type] || a.type)}</span>`).join("");
+    return `
+      <div class="card">
+        <h2><a href="${esc(c.zd_url)}" target="_blank" rel="noopener">#${c.ticket_id} ${esc(c.subject)}</a></h2>
+        <div class="muted">${esc(c.org)} · ${esc(c.zd_status)} · ${esc(c.priority)} · requester ${esc(c.requester)}</div>
+        <div style="margin-top:8px"><b>Latest status:</b> ${esc(c.latest_status)}</div>
+        <div class="suggest"><b>Next step:</b> ${esc(c.next_step)}</div>
+        <div class="row">${flags}${acts}${c.customer_replied ? '<span class="badge warn">customer replied</span>' : ""}</div>
+        <details><summary>Details</summary>
+          <div style="margin-top:6px"><b>Zendesk (last 3)</b></div>${recent || '<div class="muted">none</div>'}
+          ${jira ? `<div style="margin-top:10px"><b>Jira</b></div>${jira}` : ""}
+          ${teams ? `<div style="margin-top:10px"><b>Teams</b></div>${teams}` : ""}
+        </details>
+      </div>`;
+}
+
+function renderStatus() {
+  if (!S.cards.length) return `<div class="empty">No status cards yet. Run refresh.</div>`;
+  const groups = {};
+  S.cards.forEach((c) => (groups[c.org || "(no org)"] ||= []).push(c));
+  const dir = statusSort === "desc" ? -1 : 1;
+  const names = Object.keys(groups).sort((a, b) => dir * a.localeCompare(b, undefined, { sensitivity: "base" }));
+  const toolbar = `
+    <div class="toolbar">
+      <label>Sort orgs
+        <select id="statusSort" onchange="setStatusSort(this.value)">
+          <option value="asc" ${statusSort === "asc" ? "selected" : ""}>Name A to Z</option>
+          <option value="desc" ${statusSort === "desc" ? "selected" : ""}>Name Z to A</option>
+        </select>
+      </label>
+      <span class="muted">${names.length} orgs · ${S.cards.length} tickets</span>
+    </div>`;
+  const sections = names.map((org) => {
+    const cards = groups[org];
+    const fresh = cards.filter((c) => c.new_activity.length).length;
+    const queued = cards.filter((c) => actionsFor(c.ticket_id).length).length;
+    const open = collapsedOrgs.has(org) ? "" : "open";
+    return `
+      <details class="org-group" ${open} data-org="${esc(org)}" ontoggle="orgToggle(this)">
+        <summary>
+          <span class="org-name">${esc(org)}</span>
+          <span class="badge">${cards.length} ticket${cards.length === 1 ? "" : "s"}</span>
+          ${fresh ? `<span class="badge new">${fresh} new activity</span>` : ""}
+          ${queued ? `<span class="badge warn">${queued} with actions</span>` : ""}
+        </summary>
+        ${cards.map(statusCard).join("")}
+      </details>`;
+  }).join("");
+  return toolbar + sections;
+}
+
+function setStatusSort(value) {
+  statusSort = value;
+  localStorage.setItem("zdStatusSort", value);
+  render();
+}
+
+function orgToggle(el) {
+  const org = el.dataset.org;
+  if (el.open) collapsedOrgs.delete(org); else collapsedOrgs.add(org);
+  localStorage.setItem("zdCollapsedOrgs", JSON.stringify([...collapsedOrgs]));
+}
+
+function renderSent() {
+  if (!S.sent.length) return `<div class="empty">Nothing sent yet from this tool.</div>`;
+  return S.sent.map((s) => `
+    <div class="card">
+      <div class="row">
+        <span class="badge">${esc(TYPE_LABEL[s.type] || s.type)}</span>
+        <span class="muted">${esc(when(s.sent_at))} · ZD #${s.ticket_id}${s.jira_key ? " · " + esc(s.jira_key) : ""}</span>
+      </div>
+      <div class="text">${esc(s.body)}</div>
+    </div>`).join("");
+}
+
+function gotoAction(id) {
+  tab = "actions";
+  render();
+  const el = document.getElementById("act-" + id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function markSeen(tid) {
+  try {
+    absorb(await api("/api/seen", { ticket_id: tid }));
+    toast(`Marked #${tid} as seen.`);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function skip(id, days, forever) {
+  try {
+    absorb(await api("/api/skip", { action_id: id, days: days ?? null, forever: !!forever }));
+    toast(forever ? "Skipped forever." : `Skipped for ${days} days.`);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function saveDraft(id) {
+  const text = document.getElementById("draft-" + id).value;
+  try {
+    delete draftEdits[id];
+    absorb(await api("/api/draft", { action_id: id, text }));
+    toast("Draft saved.");
+  } catch (e) { draftEdits[id] = text; toast(e.message, true); }
+}
+
+function draftInput(id) {
+  draftEdits[id] = document.getElementById("draft-" + id).value;
+  updateTagLine(id);
+}
+
+// People from this card's list whose "@Name" is still in the text. Longest names first,
+// so "@Ravi Khadka" is not also counted as "@Ravi".
+function taggedNames(id) {
+  let rest = document.getElementById("draft-" + id)?.value || "";
+  const people = [...(mentionState[id] || [])].sort((a, b) => b.name.length - a.name.length);
+  const found = [];
+  for (const p of people) {
+    const src = "@" + p.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?!\\w)";
+    if (new RegExp(src).test(rest)) {
+      found.push(p.name);
+      rest = rest.replace(new RegExp(src, "g"), " ");
+    }
+  }
+  return found;
+}
+
+function updateTagLine(id) {
+  const el = document.getElementById("tagline-" + id);
+  if (!el) return;
+  const names = taggedNames(id);
+  el.textContent = names.length ? "Will notify: " + names.join(", ") : "No one tagged. Use the box above to tag someone.";
+}
+
+function tagSearch(id) {
+  clearTimeout(tagTimer[id]);
+  const box = document.getElementById("tagres-" + id);
+  const q = document.getElementById("tag-" + id).value.trim();
+  if (q.length < 2) { box.innerHTML = ""; return; }
+  const a = S.actions.find((x) => x.id === id);
+  tagTimer[id] = setTimeout(async () => {
+    try {
+      const data = await api(`/api/jira-users?issue=${encodeURIComponent(a.jira_key)}&q=${encodeURIComponent(q)}`);
+      tagResults[id] = data.users;
+      box.innerHTML = data.users.length
+        ? data.users.map((u, i) => `<button class="btn" onclick="tagPick('${esc(id)}', ${i})">${esc(u.name)}</button>`).join("")
+        : `<span class="muted">No matches</span>`;
+    } catch (e) { box.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+  }, 250);
+}
+
+function tagPick(id, i) {
+  const user = (tagResults[id] || [])[i];
+  if (!user) return;
+  const ta = document.getElementById("draft-" + id);
+  const pos = ta.dataset.touched ? ta.selectionStart : ta.value.length;
+  const end = ta.dataset.touched ? ta.selectionEnd : pos;
+  const insert = "@" + user.name + " ";
+  ta.value = ta.value.slice(0, pos) + insert + ta.value.slice(end);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = pos + insert.length;
+  if (!(mentionState[id] || []).some((m) => m.accountId === user.accountId)) (mentionState[id] ||= []).push(user);
+  document.getElementById("tag-" + id).value = "";
+  document.getElementById("tagres-" + id).innerHTML = "";
+  draftInput(id);
+}
+
+async function approve(id) {
+  const a = S.actions.find((x) => x.id === id);
+  if (!a) return toast("This action is no longer in the queue. Refresh the page.", true);
+  const text = document.getElementById("draft-" + id).value;
+  if (!text.trim()) return toast("Empty message, not sent.", true);
+  const target = a.jira_key ? `Jira ${a.jira_key}` : `Zendesk #${a.ticket_id}`;
+  const solved = a.type === "zd_pending_close" ? "\nThis also sets the Zendesk ticket to SOLVED." : "";
+  const names = a.jira_key ? taggedNames(id) : [];
+  const notify = a.jira_key ? `\nNotifies: ${names.length ? names.join(", ") : "no one tagged"}` : "";
+  const question = `Send this to ${target}?${solved}${notify}\n\n---\n${text}\n---`;
+  if (!window.confirm(question)) return;
+  const btns = document.querySelectorAll(`#act-${CSS.escape(id)} button`);
+  btns.forEach((b) => (b.disabled = true));
+  try {
+    const payload = { action_id: id, body: text };
+    if (a.jira_key) payload.mentions = mentionState[id] || [];
+    absorb(await api("/api/send", payload));
+    delete draftEdits[id];
+    delete mentionState[id];
+    toast("Sent.");
+  } catch (e) {
+    btns.forEach((b) => (b.disabled = false));
+    toast(e.message, true);
+  }
+}
+
+$("#tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tab]");
+  if (!b) return;
+  tab = b.dataset.tab;
+  render();
+});
+
+$("#refreshBtn").addEventListener("click", async () => {
+  const btn = $("#refreshBtn");
+  btn.disabled = true;
+  btn.textContent = "Refreshing...";
+  try {
+    const data = await api("/api/refresh", {});
+    if (data.result && !data.result.ok) {
+      $("#view").innerHTML = `<div class="card"><b>Refresh failed.</b><pre class="log">${esc((data.result.log || []).join("\n"))}</pre></div>`;
+      toast("Refresh failed. See the log.", true);
+    } else {
+      absorb(data);
+      toast("Refreshed.");
+    }
+  } catch (e) { toast(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = "Refresh data"; }
+});
+
+load().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>
