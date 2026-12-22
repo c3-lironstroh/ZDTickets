@@ -417,8 +417,9 @@ sent unless Liron approves that exact item.
 - **ZD pending nudge:** ZD `pending`, customer has not replied, our last public reply 3+ days ago → public follow-up, status stays pending.
 - **ZD pending close:** ZD `pending` more than 7 days since it started waiting, our last reply at least 1 day ago, customer has not replied → public close note + status `solved`. Zendesk cannot set `closed` through the API, so solved is the closest equivalent.
 - **New activity:** per ticket, anything new in ZD, Jira or Teams since Liron last marked it seen (`data/actions/seen.json`), with a suggested next step. The first run baselines all tickets so nothing shows as new.
-- Config: `zd_actions.json` (thresholds + draft templates).
-- Storage: `data/actions/` (`queue.json`, `cards.json`, `status/<id>.md`, `seen.json`, `sent.json`, `skipped.json`, `drafts.json`). Gitignored with `data/`.
+- **Jira follow-up templates:** the Jira draft comes from a template, not fixed wording. Shipped set: `short` (default, "following up on this issue"), `blocked`, `customer_waiting`, `detailed` (the old long wording). Placeholders: `{assignee_tag}` (`@Name` or `team`), `{key}`, `{tid}`, `{org}`, `{days}`, `{requester}`; unknown braces are sent as typed. Each Jira key prefix (IO, SO, SHEL, ...) has a default template, a recommended list (shown first, starred, on the card) and quick-tag people chips; `*` is the fallback. The card has a template dropdown (re-renders the draft, asks before replacing hand edits) and `+ Name` chips. Everything is editable in the UI **Settings** tab. Templates apply to Jira only; ZD messages keep fixed wording from `zd_actions.json`.
+- Config: `zd_actions.json` (thresholds, ZD templates, shipped Jira templates and project defaults; no personal data). Settings-tab edits go to `data/actions/prefs.json` (people's account ids) and are merged over it.
+- Storage: `data/actions/` (`queue.json`, `cards.json`, `status/<id>.md`, `seen.json`, `sent.json`, `skipped.json`, `drafts.json`, `prefs.json`). Gitignored with `data/`.
 
 ```bash
 source .venv/bin/activate
@@ -430,6 +431,8 @@ python zd_ui.py --open                     # http://127.0.0.1:8765 (approval UI)
 ```
 
 The UI Status tab is grouped by org with an A-Z / Z-A sort (remembered in the browser).
+
+The UI **Refresh data** button runs `zd_refresh.sh` (plus the plan and status rebuilds) in a background thread on the server, so the page never blocks. A progress panel under the tabs shows the current step, a bar, step timings, elapsed time and the live output line (`GET /api/refresh-status`, polled every second; it survives a page reload). A failure keeps the panel open with the failing step and the last output. Only one refresh can run at a time; it times out after 30 minutes.
 
 `send` refuses if the Zendesk ticket or Jira issue changed since the plan (run refresh, then plan). The UI binds to 127.0.0.1 only and needs a per-launch token and a localhost Host header on every write.
 

@@ -16,9 +16,13 @@ from __future__ import annotations
 import argparse
 import hmac
 import json
+import os
+import re
 import secrets
 import subprocess
 import sys
+import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -43,21 +47,113 @@ def state() -> dict:
         "cards": cards.get("cards", []),
         "sent": list(reversed(sent[-100:])),
         "skipped": skipped,
+        "prefs": core.load_prefs(),
+        "placeholders": list(core.PLACEHOLDERS),
     }
 
 
-def run_refresh() -> dict:
-    """Run the daily pipeline, then rebuild the plan and status cards."""
-    proc = subprocess.run(
-        ["bash", str(REPO_ROOT / "zd_refresh.sh")],
-        cwd=REPO_ROOT, capture_output=True, text=True, timeout=1800,
-    )
-    log = (proc.stdout + proc.stderr).splitlines()[-25:]
-    if proc.returncode != 0:
-        return {"ok": False, "log": log}
-    core.build_plan()
-    core.build_status()
-    return {"ok": True, "log": log}
+REFRESH_TIMEOUT = 1800
+# Steps in the order zd_refresh.sh runs them, then the two rebuilds done here.
+# Labels must match the "=== label (script) ===" lines the script prints.
+REFRESH_STEPS = ["Zendesk pull", "Jira enrich", "Teams threads", "Triage digest", "Snapshot",
+                 "Rebuild action queue", "Rebuild status cards"]
+_STEP_START = re.compile(r"^=== (.+?) \(\S+\) ===$")
+_STEP_DONE = re.compile(r"^--- (.+?) done in (\d+)s ---$")
+_refresh_lock = threading.Lock()
+_refresh: dict = {"running": False, "steps": [], "log": [], "error": None,
+                  "started_at": None, "finished_at": None}
+
+
+def _set_step(label: str, state: str, seconds: int | None = None) -> None:
+    for step in _refresh["steps"]:
+        if step["label"] == label:
+            step["state"] = state
+            if seconds is not None:
+                step["seconds"] = seconds
+            return
+    _refresh["steps"].append({"label": label, "state": state, "seconds": seconds})
+
+
+def refresh_status() -> dict:
+    with _refresh_lock:
+        snap = json.loads(json.dumps(_refresh))
+    snap["now"] = core.iso(core.now_utc())
+    return snap
+
+
+def _refresh_worker() -> None:
+    """Run the daily pipeline, then rebuild the plan and status cards. Runs in a thread."""
+    def log(line: str) -> None:
+        with _refresh_lock:
+            _refresh["log"] = (_refresh["log"] + [line])[-40:]
+
+    started = time.time()
+    try:
+        proc = subprocess.Popen(
+            ["bash", str(REPO_ROOT / "zd_refresh.sh")], cwd=REPO_ROOT,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+            env={**os.environ, "PYTHONUNBUFFERED": "1"},
+        )
+        timer = threading.Timer(REFRESH_TIMEOUT, proc.kill)
+        timer.start()
+        try:
+            for raw in proc.stdout:
+                line = raw.rstrip()
+                if not line:
+                    continue
+                with _refresh_lock:
+                    m = _STEP_START.match(line)
+                    d = _STEP_DONE.match(line)
+                    if m:
+                        _set_step(m.group(1), "running")
+                    elif d:
+                        _set_step(d.group(1), "done", int(d.group(2)))
+                log(line)
+            code = proc.wait()
+        finally:
+            timer.cancel()
+        if code != 0:
+            timed_out = time.time() - started >= REFRESH_TIMEOUT
+            with _refresh_lock:
+                running = [s for s in _refresh["steps"] if s["state"] == "running"]
+                for s in running:
+                    s["state"] = "failed"
+                _refresh["error"] = (
+                    f"Timed out after {REFRESH_TIMEOUT // 60} minutes." if timed_out
+                    else f"Refresh failed in step '{running[0]['label']}'." if running
+                    else "Refresh failed before the first step.")
+            return
+        for label, fn in (("Rebuild action queue", core.build_plan),
+                          ("Rebuild status cards", core.build_status)):
+            with _refresh_lock:
+                _set_step(label, "running")
+            t0 = time.time()
+            fn()
+            with _refresh_lock:
+                _set_step(label, "done", int(time.time() - t0))
+    except Exception as exc:  # show the failure in the UI instead of dying silently
+        with _refresh_lock:
+            for s in _refresh["steps"]:
+                if s["state"] == "running":
+                    s["state"] = "failed"
+            _refresh["error"] = f"{type(exc).__name__}: {exc}"
+    finally:
+        with _refresh_lock:
+            _refresh["running"] = False
+            _refresh["finished_at"] = core.iso(core.now_utc())
+
+
+def start_refresh() -> dict:
+    """Start a refresh in the background. Refuses if one is already running."""
+    with _refresh_lock:
+        if _refresh["running"]:
+            raise core.ActionError("A refresh is already running.")
+        _refresh.update(
+            running=True, error=None, log=[], finished_at=None,
+            started_at=core.iso(core.now_utc()),
+            steps=[{"label": l, "state": "pending", "seconds": None} for l in REFRESH_STEPS])
+    threading.Thread(target=_refresh_worker, daemon=True).start()
+    return refresh_status()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -95,6 +191,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/state":
             return self._json(200, state())
+        if path == "/api/refresh-status":
+            return self._json(200, refresh_status())
         if path == "/api/jira-users":
             # Read-only, but it calls Jira on your behalf, so it needs the token too.
             if not hmac.compare_digest(self.headers.get("X-Token", ""), self.server.token):
@@ -143,8 +241,14 @@ class Handler(BaseHTTPRequestHandler):
                 core.build_status()
             elif path == "/api/draft":
                 core.set_draft(body["action_id"], body["text"])
+            elif path == "/api/render":
+                # Preview only: nothing is saved or sent.
+                result = core.render_action_draft(body["action_id"], body["template"])
+            elif path == "/api/prefs":
+                core.save_prefs(body["prefs"])
+                core.build_plan()  # re-render default drafts (hand-saved drafts are kept)
             elif path == "/api/refresh":
-                result = run_refresh()
+                result = start_refresh()  # returns at once; the page polls /api/refresh-status
             else:
                 return self._json(404, {"error": "not found"})
         except core.ActionError as exc:

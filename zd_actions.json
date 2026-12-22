@@ -6,9 +6,48 @@
   "cooldown_days": 3,
   "skip_default_days": 3,
   "templates": {
-    "jira_followup": "Hi {assignee_tag}, following up on {key} (linked to Zendesk #{tid}, {org}). There has been no update on this issue for {days} days. Could you share a status update or an ETA, or tell us what is blocking it? Thanks.",
-    "jira_followup_unassigned": "Hi team, following up on {key} (linked to Zendesk #{tid}, {org}). There has been no update on this issue for {days} days. Could you share a status update or an ETA, or tell us what is blocking it? Thanks.",
     "zd_nudge": "Hi {name},\n\nFollowing up on my last message. Could you let us know whether this is still an issue for you, or send the extra details we asked for? We will keep this ticket open for now.\n\nThanks",
     "zd_close": "Hi {name},\n\nWe have not heard back on this ticket for over a week, so we are closing it for now. If you still need help, reply to this email and we will reopen the ticket.\n\nThanks"
+  },
+  "jira_templates": [
+    {
+      "id": "short",
+      "label": "Quick check-in",
+      "text": "Hi {assignee_tag}, following up on this issue. Could you share a status update or an ETA?"
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked?",
+      "text": "Hi {assignee_tag}, following up on this issue. Is anything blocking it, or do you need more detail from the customer? Could you share a status update or an ETA?"
+    },
+    {
+      "id": "customer_waiting",
+      "label": "Customer waiting",
+      "text": "Hi {assignee_tag}, the customer is waiting for an update on this issue (Zendesk #{tid}, {org}). Could you share a status update or an ETA?"
+    },
+    {
+      "id": "detailed",
+      "label": "Detailed",
+      "text": "Hi {assignee_tag}, following up on {key} (linked to Zendesk #{tid}, {org}). There has been no update on this issue for {days} days. Could you share a status update or an ETA, or tell us what is blocking it? Thanks."
+    }
+  ],
+  "projects": {
+    "*": {
+      "default_template": "short",
+      "recommended": ["short", "blocked"],
+      "quick_tags": []
+    },
+    "IO": {
+      "default_template": "short",
+      "recommended": ["short", "blocked", "customer_waiting"]
+    },
+    "SO": {
+      "default_template": "short",
+      "recommended": ["short", "blocked", "customer_waiting"]
+    },
+    "SHEL": {
+      "default_template": "short",
+      "recommended": ["short", "customer_waiting", "blocked"]
+    }
   }
 }

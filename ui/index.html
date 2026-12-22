@@ -49,6 +49,28 @@
   details.org-group { margin-bottom:14px; }
   details.org-group > summary { display:flex; gap:8px; align-items:center; margin:0 0 8px; padding:8px 12px; background:#eaedf3; border-radius:8px; color:var(--ink); font-weight:600; }
   details.org-group > summary .org-name { font-size:15px; }
+  .rp { background:#fff; border:1px solid var(--line); border-left:4px solid var(--blue); border-radius:8px; padding:12px 16px; margin-bottom:14px; }
+  .rp.ok { border-left-color:var(--green); } .rp.bad { border-left-color:var(--red); }
+  .rp-head { display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .rp-head b { font-size:14px; }
+  .bar { height:8px; background:#e8ebf0; border-radius:4px; overflow:hidden; margin:8px 0; }
+  .bar > div { height:100%; background:var(--blue); transition:width .4s ease; }
+  .rp.ok .bar > div { background:var(--green); } .rp.bad .bar > div { background:var(--red); }
+  .rp ul { list-style:none; padding:0; margin:6px 0 0; display:flex; flex-wrap:wrap; gap:4px 18px; }
+  .rp li { font-size:13px; color:var(--muted); }
+  .rp li.done { color:var(--green); } .rp li.running { color:var(--ink); font-weight:600; } .rp li.failed { color:var(--red); font-weight:600; }
+  .spin { display:inline-block; width:10px; height:10px; border:2px solid #b8c4ee; border-top-color:var(--blue); border-radius:50%; animation:spin .8s linear infinite; vertical-align:-1px; margin-right:3px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .rp .last { margin-top:8px; font:12px ui-monospace, Menlo, monospace; color:#475467; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  button.chip { border-radius:14px; padding:2px 10px; font-size:12.5px; }
+  .tplrow select { font:inherit; padding:4px 8px; border:1px solid #cfd4dc; border-radius:6px; background:#fff; margin-left:6px; }
+  .set-sec { margin:22px 0 8px; font-size:15px; font-weight:600; }
+  .set-input { font:inherit; padding:5px 8px; border:1px solid #cfd4dc; border-radius:6px; width:100%; max-width:380px; }
+  .set-card textarea { min-height:80px; }
+  .preview { margin-top:6px; padding:6px 8px; background:#f2f4f7; border-radius:6px; font-size:13px; white-space:pre-wrap; }
+  .set-card .proj-line { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .set-card label.chk { display:inline-flex; gap:4px; align-items:center; margin-right:8px; }
+  .savebar { position:sticky; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 0; margin-top:16px; display:flex; gap:10px; align-items:center; }
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   .toast { position:fixed; bottom:18px; right:18px; background:#1d2330; color:#fff; padding:10px 14px; border-radius:8px; max-width:520px; display:none; white-space:pre-wrap; }
   .toast.err { background:var(--red); }
@@ -66,15 +88,17 @@
   <button data-tab="actions">Actions <span class="count" id="c-actions">0</span></button>
   <button data-tab="status">Status <span class="count" id="c-status">0</span></button>
   <button data-tab="sent">Sent <span class="count" id="c-sent">0</span></button>
+  <button data-tab="settings">Settings</button>
 </nav>
 <main>
+  <div id="refreshPanel"></div>
   <div id="view"></div>
 </main>
 <div class="toast" id="toast"></div>
 
 <script>
 const TOKEN = "__ZD_TOKEN__";
-let S = { actions: [], cards: [], sent: [], skipped: {} };
+let S = { actions: [], cards: [], sent: [], skipped: {}, prefs: { jira_templates: [], projects: {} }, placeholders: [] };
 let tab = "attention";
 let statusSort = localStorage.getItem("zdStatusSort") === "desc" ? "desc" : "asc";
 let collapsedOrgs = new Set(JSON.parse(localStorage.getItem("zdCollapsedOrgs") || "[]"));
@@ -82,6 +106,13 @@ let draftEdits = {};    // action id -> unsaved textarea text, so a re-render do
 let mentionState = {};  // action id -> [{accountId, name}] people available to tag
 let tagResults = {};    // action id -> last search results
 let tagTimer = {};
+let tplChoice = {};     // action id -> template id picked on the card
+let tplText = {};       // action id -> text last produced by that template (to detect hand edits)
+let SET = null;         // working copy of the settings while the Settings tab is open
+let setDirty = false;
+let setTagResults = {}; // project -> last people search results
+let setTagTimer = {};
+const SAMPLE = { assignee_tag: "@Yash Soni", key: "IO-9131", tid: "35694", org: "Baker Hughes", days: "14", requester: "Alex" };
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -116,11 +147,13 @@ async function api(path, payload) {
 async function load() {
   const data = await api("/api/state");
   S = data;
+  if (!setDirty) SET = null;
   render();
 }
 
 function absorb(data) {
   if (data && data.state) S = data.state;
+  if (!setDirty) SET = null;  // pick up saved settings, but never clobber unsaved edits
   render();
 }
 
@@ -146,6 +179,7 @@ function render() {
   }
   if (tab === "status") view.innerHTML = renderStatus();
   if (tab === "sent") view.innerHTML = renderSent();
+  if (tab === "settings") view.innerHTML = renderSettings();
 }
 
 function actionsFor(tid) {
@@ -204,9 +238,11 @@ function renderActions() {
             : `<span class="badge warn">Unassigned</span>`) : ""}
         </div>
         <div class="suggest"><b>Why:</b> ${esc(a.reason)}</div>
+        ${a.jira_key ? templateRow(a) : ""}
         <div style="margin-top:10px"><textarea id="draft-${esc(a.id)}" oninput="draftInput('${esc(a.id)}')" onfocus="this.dataset.touched=1">${esc(draftEdits[a.id] ?? a.draft)}</textarea></div>
         ${a.jira_key ? `
         <div class="tagbox">
+          ${quickTagChips(a)}
           <input id="tag-${esc(a.id)}" class="taginput" placeholder="Tag someone (type 2+ letters)" autocomplete="off" oninput="tagSearch('${esc(a.id)}')">
           <div class="tagres" id="tagres-${esc(a.id)}"></div>
           <div class="muted" id="tagline-${esc(a.id)}"></div>
@@ -394,12 +430,72 @@ function tagSearch(id) {
 }
 
 function tagPick(id, i) {
-  const user = (tagResults[id] || [])[i];
+  insertMention(id, (tagResults[id] || [])[i]);
+}
+
+function projSettings(project) {
+  const merged = { default_template: null, recommended: [], quick_tags: [] };
+  for (const src of [S.prefs.projects["*"] || {}, S.prefs.projects[project] || {}]) {
+    for (const [k, v] of Object.entries(src)) if (v !== null && v !== undefined) merged[k] = v;
+  }
+  return merged;
+}
+
+function templateRow(a) {
+  const rec = projSettings(a.project).recommended || [];
+  const all = S.prefs.jira_templates;
+  const ordered = [...rec.map((tid) => all.find((t) => t.id === tid)).filter(Boolean),
+                   ...all.filter((t) => !rec.includes(t.id))];
+  const cur = tplChoice[a.id] ?? a.template;
+  const opts = ordered.map((t) =>
+    `<option value="${esc(t.id)}" ${t.id === cur ? "selected" : ""}>${rec.includes(t.id) ? "★ " : ""}${esc(t.label)}</option>`).join("");
+  return `<div class="row tplrow"><label class="muted">Template
+      <select id="tpl-${esc(a.id)}" onchange="applyTemplate('${esc(a.id)}')">${opts}</select></label>
+      <span class="muted">${a.project ? "project " + esc(a.project) + " · " : ""}★ = recommended</span></div>`;
+}
+
+async function applyTemplate(id) {
+  const sel = document.getElementById("tpl-" + id);
+  const ta = document.getElementById("draft-" + id);
+  const a = S.actions.find((x) => x.id === id);
+  if (!sel || !ta || !a) return;
+  const prev = tplChoice[id] ?? a.template;
+  const baseline = tplText[id] ?? a.default_draft;
+  if (ta.value.trim() && ta.value !== baseline &&
+      !window.confirm("Replace your edited message with this template?")) {
+    sel.value = prev;
+    return;
+  }
+  try {
+    const r = (await api("/api/render", { action_id: id, template: sel.value })).result;
+    ta.value = r.draft;
+    tplChoice[id] = sel.value;
+    tplText[id] = r.draft;
+    draftEdits[id] = r.draft;
+    updateTagLine(id);
+  } catch (e) { sel.value = prev; toast(e.message, true); }
+}
+
+function quickTagChips(a) {
+  const tags = projSettings(a.project).quick_tags || [];
+  if (!tags.length) return "";
+  return `<div class="row"><span class="muted">Quick tag:</span>${tags.map((t, i) =>
+    `<button class="btn chip" onclick="quickTag('${esc(a.id)}', ${i})">+ ${esc(t.name)}</button>`).join("")}</div>`;
+}
+
+function quickTag(id, i) {
+  const a = S.actions.find((x) => x.id === id);
+  if (a) insertMention(id, (projSettings(a.project).quick_tags || [])[i]);
+}
+
+function insertMention(id, user) {
   if (!user) return;
   const ta = document.getElementById("draft-" + id);
+  if (taggedNames(id).includes(user.name)) return toast(`${user.name} is already tagged.`);
   const pos = ta.dataset.touched ? ta.selectionStart : ta.value.length;
   const end = ta.dataset.touched ? ta.selectionEnd : pos;
-  const insert = "@" + user.name + " ";
+  const lead = pos > 0 && !/\s$/.test(ta.value.slice(0, pos)) ? " " : "";
+  const insert = lead + "@" + user.name + " ";
   ta.value = ta.value.slice(0, pos) + insert + ta.value.slice(end);
   ta.focus();
   ta.selectionStart = ta.selectionEnd = pos + insert.length;
@@ -408,6 +504,189 @@ function tagPick(id, i) {
   document.getElementById("tagres-" + id).innerHTML = "";
   draftInput(id);
 }
+
+// ---------------------------------------------------------------------------
+// Settings tab: Jira follow-up templates, per-project defaults, quick tags
+// ---------------------------------------------------------------------------
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const phRegex = () => new RegExp("\\{(" + S.placeholders.join("|") + ")\\}", "g");
+const previewText = (text) => text.replace(phRegex(), (m, k) => SAMPLE[k]);
+function unknownNote(text) {
+  const bad = [...new Set((text.match(/\{[^{}\s]+\}/g) || []).filter((b) => !S.placeholders.includes(b.slice(1, -1))))];
+  return bad.length ? `Not a placeholder, will be sent exactly as typed: ${bad.join(" ")}` : "";
+}
+const sortedProjects = () => Object.keys(SET.projects).sort((a, b) => a === "*" ? -1 : b === "*" ? 1 : a.localeCompare(b));
+
+function renderSettings() {
+  if (!SET) { SET = clone(S.prefs); setDirty = false; }
+  const tpls = SET.jira_templates;
+  const tplCards = tpls.map((t, i) => `
+    <div class="card set-card">
+      <div class="row" style="margin-top:0">
+        <input class="set-input" value="${esc(t.label)}" placeholder="Template name" oninput="setTpl(${i}, 'label', this.value)">
+        <span class="muted">id ${esc(t.id)}</span>
+        <button class="btn" onclick="delTpl(${i})" ${tpls.length < 2 ? "disabled" : ""}>Delete</button>
+      </div>
+      <div style="margin-top:8px"><textarea oninput="setTpl(${i}, 'text', this.value)">${esc(t.text)}</textarea></div>
+      <div class="muted" style="margin-top:6px">Preview</div>
+      <div class="preview" id="pv-${i}">${esc(previewText(t.text))}</div>
+      <div class="muted" id="pvw-${i}">${esc(unknownNote(t.text))}</div>
+    </div>`).join("");
+  const projCards = sortedProjects().map(projCard).join("");
+  return `
+    <div class="set-sec" style="margin-top:0">Jira follow-up templates</div>
+    <div class="muted">Placeholders: ${S.placeholders.map((p) => `<code>{${esc(p)}}</code>`).join(" ")}.
+      <code>{assignee_tag}</code> becomes <b>@Name</b> (a real Jira tag) or <b>team</b> when the issue is unassigned.</div>
+    <div style="margin-top:10px">${tplCards}</div>
+    <button class="btn" onclick="addTpl()">+ Add template</button>
+
+    <div class="set-sec">Projects (Jira key prefix)</div>
+    <div class="muted">Pick the default template, the recommended ones (shown first with ★ on a card) and your regular people to tag.
+      "All other projects" is the fallback for any prefix not listed.</div>
+    <div style="margin-top:10px">${projCards}</div>
+    <div class="row">
+      <input id="newproj" class="set-input" style="max-width:160px" placeholder="New project, e.g. FSO">
+      <button class="btn" onclick="addProject()">+ Add project</button>
+    </div>
+
+    <div class="savebar">
+      <button class="btn primary" onclick="saveSettings()">Save settings</button>
+      <button class="btn" onclick="resetSettings()">Discard changes</button>
+      <span class="muted" id="dirtyNote">${setDirty ? "Unsaved changes" : ""}</span>
+    </div>
+    <div class="muted">Saving re-renders the default follow-up drafts in the Actions tab. Drafts you saved by hand are kept.
+      Stored locally in data/actions/prefs.json.</div>`;
+}
+
+function projCard(p) {
+  const s = SET.projects[p];
+  const tpls = SET.jira_templates;
+  const title = p === "*" ? "All other projects (fallback)" : p;
+  const defOpts = [`<option value="">${p === "*" ? "(first template)" : "(use fallback)"}</option>`]
+    .concat(tpls.map((t) => `<option value="${esc(t.id)}" ${s.default_template === t.id ? "selected" : ""}>${esc(t.label)}</option>`)).join("");
+  const recs = tpls.map((t) =>
+    `<label class="chk"><input type="checkbox" ${(s.recommended || []).includes(t.id) ? "checked" : ""} onchange="setRec('${esc(p)}', '${esc(t.id)}', this.checked)"> ${esc(t.label)}</label>`).join("");
+  const tags = (s.quick_tags || []).map((t, i) =>
+    `<span class="badge">${esc(t.name)} <a href="#" class="link" onclick="delTag('${esc(p)}', ${i}); return false;" title="Remove">×</a></span>`).join("") || `<span class="muted">none yet</span>`;
+  return `
+    <div class="card set-card">
+      <div class="row" style="margin-top:0"><b>${esc(title)}</b>
+        ${p === "*" ? "" : `<button class="btn" onclick="delProject('${esc(p)}')">Remove project</button>`}</div>
+      <div class="proj-line"><label class="muted">Default template
+        <select class="set-input" style="width:auto" onchange="setDefault('${esc(p)}', this.value)">${defOpts}</select></label></div>
+      <div class="proj-line"><span class="muted">Recommended:</span>${recs}</div>
+      <div class="proj-line"><span class="muted">Quick tags:</span>${tags}</div>
+      <div class="proj-line">
+        <input id="stag-${esc(p)}" class="set-input" style="max-width:280px" placeholder="Add a person (type 2+ letters)" autocomplete="off" oninput="setTagSearch('${esc(p)}')">
+      </div>
+      <div class="tagres" id="stagres-${esc(p)}"></div>
+    </div>`;
+}
+
+function markDirty() {
+  setDirty = true;
+  const n = document.getElementById("dirtyNote");
+  if (n) n.textContent = "Unsaved changes";
+}
+
+function setTpl(i, field, value) {
+  SET.jira_templates[i][field] = value;
+  if (field === "text") {
+    document.getElementById("pv-" + i).textContent = previewText(value);
+    document.getElementById("pvw-" + i).textContent = unknownNote(value);
+  }
+  markDirty();
+}
+
+function addTpl() {
+  const used = new Set(SET.jira_templates.map((t) => t.id));
+  let n = 1;
+  while (used.has("custom-" + n)) n++;
+  SET.jira_templates.push({ id: "custom-" + n, label: "New template", text: "Hi {assignee_tag}, following up on this issue. " });
+  markDirty(); render();
+}
+
+function delTpl(i) {
+  if (SET.jira_templates.length < 2) return;
+  const [gone] = SET.jira_templates.splice(i, 1);
+  for (const s of Object.values(SET.projects)) {
+    if (s.default_template === gone.id) s.default_template = null;
+    s.recommended = (s.recommended || []).filter((x) => x !== gone.id);
+  }
+  markDirty(); render();
+}
+
+function setDefault(p, value) { SET.projects[p].default_template = value || null; markDirty(); }
+
+function setRec(p, tid, on) {
+  const rec = (SET.projects[p].recommended ||= []);
+  const at = rec.indexOf(tid);
+  if (on && at < 0) rec.push(tid);
+  if (!on && at >= 0) rec.splice(at, 1);
+  markDirty();
+}
+
+function addProject() {
+  const key = document.getElementById("newproj").value.trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9]{0,19}$/.test(key)) return toast("Use the Jira key prefix: capital letters and digits, e.g. FSO.", true);
+  if (SET.projects[key]) return toast(`${key} already exists.`, true);
+  const fb = SET.projects["*"] || {};
+  SET.projects[key] = { default_template: null, recommended: [...(fb.recommended || [])], quick_tags: [] };
+  markDirty(); render();
+}
+
+function delProject(p) {
+  if (p === "*") return;
+  if (!window.confirm(`Remove project ${p}? It will fall back to the "All other projects" settings.`)) return;
+  delete SET.projects[p];
+  markDirty(); render();
+}
+
+function delTag(p, i) { SET.projects[p].quick_tags.splice(i, 1); markDirty(); render(); }
+
+function issueKeyFor(p) {
+  const keys = [...S.actions.map((a) => a.jira_key), ...S.cards.flatMap((c) => (c.jira || []).map((j) => j.key))].filter(Boolean);
+  return keys.find((k) => k.startsWith(p + "-")) || keys[0] || null;
+}
+
+function setTagSearch(p) {
+  clearTimeout(setTagTimer[p]);
+  const box = document.getElementById("stagres-" + p);
+  const q = document.getElementById("stag-" + p).value.trim();
+  if (q.length < 2) { box.innerHTML = ""; return; }
+  const issue = issueKeyFor(p);
+  if (!issue) { box.innerHTML = `<span class="muted">No Jira issue on disk to search from. Refresh data first.</span>`; return; }
+  setTagTimer[p] = setTimeout(async () => {
+    try {
+      const data = await api(`/api/jira-users?issue=${encodeURIComponent(issue)}&q=${encodeURIComponent(q)}`);
+      setTagResults[p] = data.users;
+      const note = issue.startsWith(p + "-") ? "" : `<span class="muted">(searched via ${esc(issue)}; no ${esc(p)} issue on disk)</span>`;
+      box.innerHTML = (data.users.length
+        ? data.users.map((u, i) => `<button class="btn chip" onclick="addTag('${esc(p)}', ${i})">${esc(u.name)}</button>`).join("")
+        : `<span class="muted">No matches</span>`) + note;
+    } catch (e) { box.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+  }, 250);
+}
+
+function addTag(p, i) {
+  const u = (setTagResults[p] || [])[i];
+  if (!u) return;
+  const tags = (SET.projects[p].quick_tags ||= []);
+  if (tags.some((t) => t.accountId === u.accountId)) return toast(`${u.name} is already in the list.`);
+  tags.push({ accountId: u.accountId, name: u.name });
+  markDirty(); render();
+}
+
+async function saveSettings() {
+  try {
+    const data = await api("/api/prefs", { prefs: SET });
+    setDirty = false; SET = null; tplChoice = {}; tplText = {};
+    absorb(data);
+    toast("Settings saved. Default drafts were re-rendered; hand-saved drafts were kept.");
+  } catch (e) { toast(e.message, true); }
+}
+
+function resetSettings() { SET = null; setDirty = false; render(); }
 
 async function approve(id) {
   const a = S.actions.find((x) => x.id === id);
@@ -442,24 +721,88 @@ $("#tabs").addEventListener("click", (e) => {
   render();
 });
 
-$("#refreshBtn").addEventListener("click", async () => {
+// ---------------------------------------------------------------------------
+// Refresh: runs in the background on the server; this page polls its progress
+// ---------------------------------------------------------------------------
+let refreshTimer = null;
+let hideTimer = null;
+
+const fmtSecs = (s) => s >= 60 ? `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, "0")}s` : `${Math.floor(s)}s`;
+
+function renderRefresh(st) {
+  const panel = $("#refreshPanel");
+  const steps = st.steps || [];
+  if (!steps.length) { panel.innerHTML = ""; return; }
+  const done = steps.filter((s) => s.state === "done").length;
+  const running = steps.find((s) => s.state === "running");
+  const failed = steps.some((s) => s.state === "failed") || !!st.error;
+  const elapsed = st.started_at
+    ? ((st.finished_at ? new Date(st.finished_at) : new Date(st.now)) - new Date(st.started_at)) / 1000 : 0;
+  const pct = Math.min(100, Math.round(((done + (running ? 0.5 : 0)) / steps.length) * 100));
+  const cls = failed ? "bad" : st.running ? "" : "ok";
+  const title = failed ? "Refresh failed"
+    : st.running ? `Refreshing: ${running ? running.label : "starting"}`
+    : "Refresh complete";
+  const items = steps.map((s) => {
+    const icon = s.state === "done" ? "✓" : s.state === "failed" ? "✗"
+      : s.state === "running" ? '<span class="spin"></span>' : "○";
+    const secs = s.state === "done" && s.seconds != null ? ` <span class="muted">${s.seconds}s</span>` : "";
+    return `<li class="${s.state}">${icon} ${esc(s.label)}${secs}</li>`;
+  }).join("");
+  const last = st.running && st.log.length ? `<div class="last" title="${esc(st.log[st.log.length - 1])}">${esc(st.log[st.log.length - 1])}</div>` : "";
+  const err = st.error ? `<div style="margin-top:8px;color:var(--red)">${esc(st.error)}</div>
+      <details open><summary>Output (last lines)</summary><pre class="log">${esc((st.log || []).join("\n"))}</pre></details>
+      <div class="row"><button class="btn" onclick="dismissRefresh()">Dismiss</button></div>` : "";
+  panel.innerHTML = `
+    <div class="rp ${cls}">
+      <div class="rp-head"><b>${esc(title)}</b>
+        <span class="muted">${st.running ? `step ${Math.min(done + 1, steps.length)} of ${steps.length} · ` : ""}${fmtSecs(elapsed)}</span></div>
+      <div class="bar"><div style="width:${failed ? Math.max(pct, 4) : pct}%"></div></div>
+      <ul>${items}</ul>${last}${err}
+    </div>`;
+}
+
+function dismissRefresh() { $("#refreshPanel").innerHTML = ""; }
+
+function setRefreshBusy(busy) {
   const btn = $("#refreshBtn");
-  btn.disabled = true;
-  btn.textContent = "Refreshing...";
+  btn.disabled = busy;
+  btn.textContent = busy ? "Refreshing..." : "Refresh data";
+}
+
+async function pollRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = null;
+  let st;
+  try { st = await api("/api/refresh-status"); }
+  catch (e) { refreshTimer = setTimeout(pollRefresh, 2000); return; }  // server busy or restarting
+  renderRefresh(st);
+  if (st.running) { setRefreshBusy(true); refreshTimer = setTimeout(pollRefresh, 1000); return; }
+  setRefreshBusy(false);
+  if (st.error) { toast(st.error, true); return; }
+  // Finished OK: reload everything the refresh rebuilt.
+  tplChoice = {}; tplText = {};
+  try { await load(); } catch (e) { toast(e.message, true); return; }
+  toast("Refreshed.");
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => { if (!refreshTimer) dismissRefresh(); }, 8000);
+}
+
+$("#refreshBtn").addEventListener("click", async () => {
+  setRefreshBusy(true);
+  clearTimeout(hideTimer);
   try {
     const data = await api("/api/refresh", {});
-    if (data.result && !data.result.ok) {
-      $("#view").innerHTML = `<div class="card"><b>Refresh failed.</b><pre class="log">${esc((data.result.log || []).join("\n"))}</pre></div>`;
-      toast("Refresh failed. See the log.", true);
-    } else {
-      absorb(data);
-      toast("Refreshed.");
-    }
-  } catch (e) { toast(e.message, true); }
-  finally { btn.disabled = false; btn.textContent = "Refresh data"; }
+    renderRefresh(data.result);
+  } catch (e) {
+    if (!/already running/.test(e.message)) { setRefreshBusy(false); return toast(e.message, true); }
+  }
+  pollRefresh();
 });
 
 load().catch((e) => toast(e.message, true));
+// If a refresh was started earlier (or the page was reloaded mid-run), pick it back up.
+api("/api/refresh-status").then((st) => { if (st.running) { renderRefresh(st); setRefreshBusy(true); pollRefresh(); } }).catch(() => {});
 </script>
 </body>
 </html>

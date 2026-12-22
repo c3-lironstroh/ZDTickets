@@ -59,6 +59,7 @@ SEEN_JSON = ACTIONS_DIR / "seen.json"
 SENT_JSON = ACTIONS_DIR / "sent.json"
 SKIPPED_JSON = ACTIONS_DIR / "skipped.json"
 DRAFTS_JSON = ACTIONS_DIR / "drafts.json"
+PREFS_JSON = ACTIONS_DIR / "prefs.json"
 CONFIG_JSON = REPO_ROOT / "zd_actions.json"
 
 ZD_WEB = "https://c3energy.zendesk.com"
@@ -172,6 +173,141 @@ def load_config() -> dict[str, Any]:
     if not CONFIG_JSON.exists():
         raise ActionError(f"Missing {CONFIG_JSON.name} at repo root.")
     return json.loads(CONFIG_JSON.read_text())
+
+
+# ---------------------------------------------------------------------------
+# Jira follow-up templates, per-project defaults, quick tags
+# ---------------------------------------------------------------------------
+#
+# Shipped defaults live in zd_actions.json (committed, no personal data).
+# Edits made in the UI Settings tab live in data/actions/prefs.json (gitignored,
+# holds people's Jira account ids) and are merged over the defaults.
+
+PLACEHOLDERS = ("assignee_tag", "key", "tid", "org", "days", "requester")
+_PLACEHOLDER_RE = re.compile(r"\{(" + "|".join(PLACEHOLDERS) + r")\}")
+_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
+_PROJECT_RE = re.compile(r"^(\*|[A-Z][A-Z0-9]{0,19})$")
+MAX_TEMPLATE_CHARS = 2000
+MAX_TAGS_PER_PROJECT = 30
+
+
+def render_template(text: str, values: dict[str, Any]) -> str:
+    """Replace only the known {placeholders}; any other brace text is left as typed."""
+    return _PLACEHOLDER_RE.sub(lambda m: str(values.get(m.group(1), m.group(0))), text)
+
+
+def jira_template_values(key: str, tid: int, common: dict, age: float,
+                         assignee: dict | None) -> dict[str, Any]:
+    return {
+        "key": key, "tid": tid, "org": common["org"], "days": int(age),
+        "requester": common["requester"],
+        "assignee_tag": f"@{assignee['name']}" if assignee else "team",
+    }
+
+
+def project_of(key: str | None) -> str:
+    """Project prefix of a Jira key: 'IO-9131' -> 'IO'."""
+    return key.split("-", 1)[0].upper() if key and "-" in key else ""
+
+
+def load_prefs() -> dict[str, Any]:
+    """Effective {jira_templates, projects}: shipped defaults with prefs.json on top."""
+    cfg = load_config()
+    eff: dict[str, Any] = {
+        "jira_templates": list(cfg.get("jira_templates", [])),
+        "projects": {k: dict(v) for k, v in cfg.get("projects", {}).items()},
+    }
+    prefs = read_json(PREFS_JSON, {})
+    if isinstance(prefs.get("jira_templates"), list) and prefs["jira_templates"]:
+        eff["jira_templates"] = prefs["jira_templates"]
+    for proj, settings in (prefs.get("projects") or {}).items():
+        eff["projects"][proj] = {**eff["projects"].get(proj, {}), **settings}
+    return eff
+
+
+def find_template(prefs: dict[str, Any], template_id: str | None) -> dict | None:
+    return next((t for t in prefs["jira_templates"] if t["id"] == template_id), None)
+
+
+def project_settings(prefs: dict[str, Any], project: str) -> dict[str, Any]:
+    """Settings for one project; any field it does not set falls back to '*'."""
+    merged: dict[str, Any] = {"default_template": None, "recommended": [], "quick_tags": []}
+    for source in (prefs["projects"].get("*", {}), prefs["projects"].get(project, {})):
+        merged.update({k: v for k, v in source.items() if v is not None})
+    return merged
+
+
+def default_template_id(prefs: dict[str, Any], project: str) -> str | None:
+    wanted = project_settings(prefs, project).get("default_template")
+    if find_template(prefs, wanted):
+        return wanted
+    return prefs["jira_templates"][0]["id"] if prefs["jira_templates"] else None
+
+
+def validate_prefs(data: Any) -> dict[str, Any]:
+    """Return a clean {jira_templates, projects} or raise ActionError."""
+    if not isinstance(data, dict):
+        raise ActionError("Settings must be an object.")
+    templates = data.get("jira_templates")
+    if not isinstance(templates, list) or not templates:
+        raise ActionError("Keep at least one template.")
+    clean_templates: list[dict[str, str]] = []
+    ids: set[str] = set()
+    for t in templates:
+        if not isinstance(t, dict):
+            raise ActionError("Bad template entry.")
+        tid = t.get("id")
+        label = str(t.get("label") or "").strip()
+        text = str(t.get("text") or "").strip()
+        if not isinstance(tid, str) or not _ID_RE.match(tid):
+            raise ActionError(f"Bad template id: {tid!r} (use a-z, 0-9, - and _).")
+        if tid in ids:
+            raise ActionError(f"Duplicate template id: {tid}.")
+        if not label or not text:
+            raise ActionError(f"Template '{tid}' needs a name and a message.")
+        if len(text) > MAX_TEMPLATE_CHARS or len(label) > 80:
+            raise ActionError(f"Template '{tid}' is too long.")
+        ids.add(tid)
+        clean_templates.append({"id": tid, "label": label, "text": text})
+
+    projects = data.get("projects")
+    if not isinstance(projects, dict):
+        raise ActionError("Missing projects.")
+    clean_projects: dict[str, dict[str, Any]] = {}
+    for proj, s in projects.items():
+        if not isinstance(proj, str) or not _PROJECT_RE.match(proj):
+            raise ActionError(f"Bad project key: {proj!r} (use capital letters and digits, or *).")
+        if not isinstance(s, dict):
+            raise ActionError(f"Bad settings for {proj}.")
+        default = s.get("default_template") or None
+        if default is not None and default not in ids:
+            raise ActionError(f"{proj}: default template '{default}' does not exist.")
+        recommended = s.get("recommended") or []
+        if not isinstance(recommended, list) or any(r not in ids for r in recommended):
+            raise ActionError(f"{proj}: recommended list has an unknown template.")
+        tags = s.get("quick_tags") or []
+        if not isinstance(tags, list) or len(tags) > MAX_TAGS_PER_PROJECT:
+            raise ActionError(f"{proj}: too many quick tags.")
+        clean_tags: list[dict[str, str]] = []
+        for tag in tags:
+            name = str(tag.get("name") or "").strip() if isinstance(tag, dict) else ""
+            acct = str(tag.get("accountId") or "").strip() if isinstance(tag, dict) else ""
+            if not name or not acct or len(name) > 100 or len(acct) > 100:
+                raise ActionError(f"{proj}: each quick tag needs a name and an account id.")
+            if all(c["accountId"] != acct for c in clean_tags):
+                clean_tags.append({"accountId": acct, "name": name})
+        clean_projects[proj] = {
+            "default_template": default,
+            "recommended": list(dict.fromkeys(recommended)),
+            "quick_tags": clean_tags,
+        }
+    return {"jira_templates": clean_templates, "projects": clean_projects}
+
+
+def save_prefs(data: Any) -> dict[str, Any]:
+    clean = validate_prefs(data)
+    write_json(PREFS_JSON, clean)
+    return load_prefs()
 
 
 # ---------------------------------------------------------------------------
@@ -387,9 +523,11 @@ def mentioned_names(text: str, mentions: list[dict] | None) -> list[str]:
 
 def make_action(kind: str, tid: int, key: str | None, common: dict, *, reason: str,
                 age: float, snapshot: dict, template: str, values: dict,
-                cfg: dict, now: datetime, drafts: dict, extra: dict | None = None) -> dict:
+                cfg: dict, now: datetime, drafts: dict, extra: dict | None = None,
+                text: str | None = None) -> dict:
     aid = f"{kind}-{tid}" if key is None else f"{kind}-{tid}-{key}"
-    default_draft = render_draft(cfg, template, values)
+    # `text` is a ready-rendered default (Jira templates); ZD uses cfg["templates"].
+    default_draft = text if text is not None else render_draft(cfg, template, values)
     return {
         "id": aid,
         "type": kind,
@@ -408,7 +546,8 @@ def make_action(kind: str, tid: int, key: str | None, common: dict, *, reason: s
 
 
 def plan_actions(now: datetime, cfg: dict[str, Any], tickets: dict[int, dict],
-                 jira_blobs: dict[str, dict], sent: list[dict], drafts: dict) -> list[dict]:
+                 jira_blobs: dict[str, dict], sent: list[dict], drafts: dict,
+                 prefs: dict[str, Any]) -> list[dict]:
     actions: list[dict] = []
     for tid in sorted(tickets):
         blob = tickets[tid]
@@ -459,16 +598,20 @@ def plan_actions(now: datetime, cfg: dict[str, Any], tickets: dict[int, dict],
             if already_sent(sent, "jira_followup", tid, key, cfg["cooldown_days"], now):
                 continue
             assignee = jira_assignee_ref(jb)
+            project = project_of(key)
+            template_id = default_template_id(prefs, project)
+            values = jira_template_values(key, tid, common, age, assignee)
+            tpl = find_template(prefs, template_id)
             actions.append(make_action(
                 "jira_followup", tid, key, common,
                 reason=f"Jira {key} ({jira_status_name(jb)}) has had no update for {age:.1f} days",
                 age=age,
                 snapshot={"jira_updated": jira_fields(jb).get("updated"), "jira_key": key},
-                template="jira_followup" if assignee else "jira_followup_unassigned",
-                values={"key": key, "tid": tid, "org": common["org"], "days": int(age),
-                        "assignee_tag": f"@{assignee['name']}" if assignee else "team"},
+                template="", values=values,
                 cfg=cfg, now=now, drafts=drafts,
-                extra={"assignee": assignee, "mentions": [assignee] if assignee else []}))
+                text=render_template(tpl["text"], values) if tpl else "",
+                extra={"assignee": assignee, "mentions": [assignee] if assignee else [],
+                       "project": project, "template": template_id, "days": values["days"]}))
     return actions
 
 
@@ -810,10 +953,30 @@ def build_plan(now: datetime | None = None) -> dict[str, Any]:
     drafts = read_json(DRAFTS_JSON, {})
     skipped = read_json(SKIPPED_JSON, {})
 
-    actions = visible_actions(plan_actions(now, cfg, tickets, jira_blobs, sent, drafts), skipped, now)
+    prefs = load_prefs()
+
+    actions = visible_actions(
+        plan_actions(now, cfg, tickets, jira_blobs, sent, drafts, prefs), skipped, now)
     payload = {"generated_at": iso(now), "actions": actions}
     write_json(QUEUE_JSON, payload)
     return payload
+
+
+def render_action_draft(action_id: str, template_id: str) -> dict[str, Any]:
+    """Re-render a queued Jira follow-up with another template (nothing is saved)."""
+    action = next((a for a in read_json(QUEUE_JSON, {}).get("actions", [])
+                   if a["id"] == action_id), None)
+    if not action:
+        raise ActionError(f"Unknown action {action_id}. Refresh the plan.")
+    if action["type"] != "jira_followup":
+        raise ActionError("Templates only apply to Jira follow-ups.")
+    prefs = load_prefs()
+    tpl = find_template(prefs, template_id)
+    if not tpl:
+        raise ActionError(f"Unknown template {template_id}.")
+    values = jira_template_values(action["jira_key"], action["ticket_id"], action,
+                                  action.get("days", int(action["age_days"])), action.get("assignee"))
+    return {"template": template_id, "draft": render_template(tpl["text"], values)}
 
 
 def build_status(now: datetime | None = None) -> dict[str, Any]:
