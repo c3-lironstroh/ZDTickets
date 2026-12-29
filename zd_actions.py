@@ -35,6 +35,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from dotenv import dotenv_values
+
 from zd_digest import RESOLUTION_RE, compute_rows, find_jira_keys
 from zd_jira_create import (
     ATLASSIAN_BASE,
@@ -658,6 +660,53 @@ def current_marks(blob: dict, jira_blobs: dict[str, dict], threads: list[dict], 
     return {"zd": iso(zd_max), "teams": iso(teams_max), "jira": jira}
 
 
+def my_identity(tickets: dict[int, dict], jira_blobs: dict[str, dict]) -> dict[str, Any]:
+    """Who I am in each system, worked out offline from .env and the blobs on disk.
+
+    - Zendesk: users in the ticket blobs whose email is my ZENDESK_EMAIL (their ids).
+    - Jira: comment authors whose emailAddress is my email (their account ids).
+    - Teams: the Graph sender has a display name only, so match on my Zendesk name.
+
+    When nothing can be identified the sets are empty and nothing gets filtered out,
+    so the failure mode is "show too much", never "hide a real update".
+    """
+    env = dotenv_values(REPO_ROOT / ".env")
+    emails = {str(e).strip().lower() for e in (env.get("ZENDESK_EMAIL"), env.get("ATLASSIAN_EMAIL")) if e}
+    zd_ids: set[Any] = set()
+    names: set[str] = set()
+    jira_ids: set[str] = set()
+    for blob in tickets.values():
+        for uid, user in user_map(blob).items():
+            if (user.get("email") or "").lower() in emails:
+                zd_ids.add(uid)
+                if user.get("name"):
+                    names.add(user["name"].strip().lower())
+    for jb in jira_blobs.values():
+        for c in jira_comments(jb):
+            author = c.get("author") or {}
+            if (author.get("emailAddress") or "").lower() in emails and author.get("accountId"):
+                jira_ids.add(author["accountId"])
+    return {"emails": emails, "zd_ids": zd_ids, "names": names, "jira_ids": jira_ids}
+
+
+def _is_me_zd(me: dict | None, author_id: Any) -> bool:
+    return bool(me) and author_id in me["zd_ids"]
+
+
+def _is_me_jira(me: dict | None, author: dict | None) -> bool:
+    if not me or not author:
+        return False
+    return (author.get("accountId") in me["jira_ids"]
+            or (author.get("emailAddress") or "").lower() in me["emails"])
+
+
+def _is_me_teams(me: dict | None, reply: dict) -> bool:
+    if not me or not me["names"]:
+        return False
+    name = ((((reply.get("from") or {}).get("user")) or {}).get("displayName") or "").strip().lower()
+    return bool(name) and name in me["names"]
+
+
 def is_our_zd_echo(text: str, tid: int, sent: list[dict]) -> bool:
     target = norm_text(text)
     return any(
@@ -692,7 +741,10 @@ def jira_suggestion(text: str) -> str:
 
 
 def activity_items(blob: dict, jira_blobs: dict[str, dict], threads: list[dict],
-                   seen: dict, sent: list[dict], tid: int) -> list[dict]:
+                   seen: dict, sent: list[dict], tid: int,
+                   me: dict | None = None) -> list[dict]:
+    """New items since `seen`. Anything I wrote myself (ZD, Jira or Teams) is left out;
+    updates from anyone else are all kept."""
     ticket = blob.get("ticket") or {}
     items: list[dict] = []
 
@@ -701,6 +753,8 @@ def activity_items(blob: dict, jira_blobs: dict[str, dict], threads: list[dict],
         for c in sorted_comments(blob):
             ts = comment_ts(c)
             if not ts or ts <= zd_since:
+                continue
+            if _is_me_zd(me, c.get("author_id")):
                 continue
             text = comment_text(c)
             if is_our_zd_echo(text, tid, sent):
@@ -725,6 +779,8 @@ def activity_items(blob: dict, jira_blobs: dict[str, dict], threads: list[dict],
             for c in jira_comments(jb):
                 ts = parse_ts(c.get("created"))
                 if not ts or ts <= prev_at or is_our_jira_echo(c.get("id"), key, sent):
+                    continue
+                if _is_me_jira(me, c.get("author")):
                     continue
                 text = adf_to_text(c.get("body")).strip()
                 items.append({
@@ -755,6 +811,8 @@ def activity_items(blob: dict, jira_blobs: dict[str, dict], threads: list[dict],
             for r in th.get("replies") or []:
                 ts = parse_ts(r.get("createdDateTime"))
                 if not ts or ts <= teams_since:
+                    continue
+                if _is_me_teams(me, r):
                     continue
                 text = html_to_text((r.get("body") or {}).get("content", ""))
                 hit = RESOLUTION_RE.search(text)
@@ -988,6 +1046,8 @@ def build_status(now: datetime | None = None) -> dict[str, Any]:
     queue = read_json(QUEUE_JSON, {}).get("actions", [])
     flags_by_tid = {r["tid"]: r.get("flags", []) for r in compute_rows(now)}
 
+    me = my_identity(tickets, jira_blobs)
+
     baselined: list[int] = []
     cards: list[dict] = []
     for tid, blob in sorted(tickets.items()):
@@ -996,7 +1056,7 @@ def build_status(now: datetime | None = None) -> dict[str, Any]:
         if str(tid) not in seen:
             seen[str(tid)] = marks
             baselined.append(tid)
-        items = activity_items(blob, jira_blobs, threads, seen[str(tid)], sent, tid)
+        items = activity_items(blob, jira_blobs, threads, seen[str(tid)], sent, tid, me)
         actions = [a for a in queue if a["ticket_id"] == tid]
         card = build_card(tid, blob, jira_blobs, threads, items, actions,
                           flags_by_tid.get(tid, []), now)

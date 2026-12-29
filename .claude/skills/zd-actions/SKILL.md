@@ -88,9 +88,11 @@ To drop an action for now: `zd_actions.py skip <action-id> [--days N | --forever
 
 A ticket is flagged when, since the last seen mark, it has:
 
-- a Zendesk comment (public or internal), excluding our own sends
-- a Jira comment, excluding our own sends, or a Jira status change
-- a Teams reply
+- a Zendesk comment (public or internal) from anyone but Liron
+- a Jira comment from anyone but Liron, or a Jira status change
+- a Teams reply from anyone but Liron
+
+Anything Liron wrote himself (in ZD, Jira or Teams, from this tool or from the apps) never counts, so a ticket with only his own updates drops out of Needs attention. Identity is worked out offline: the Zendesk user and Jira comment author whose email is `ZENDESK_EMAIL`/`ATLASSIAN_EMAIL`, and the Teams sender with his name. If he cannot be identified, nothing is hidden. Jira status changes are always shown, because the Jira data on disk does not say who made the change.
 
 The suggested next step comes from the rules in `zd_actions.py`: a customer reply, a Jira comment with resolution language, a Jira question for the customer, a Jira move to Done, or a Teams fix mention.
 
